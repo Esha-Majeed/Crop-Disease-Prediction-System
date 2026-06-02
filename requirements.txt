@@ -1,0 +1,8 @@
+# Crop Disease Prediction System Requirements
+# Compatible with Python 3.10-3.11 (TensorFlow doesn't support Python 3.14 yet)
+
+Django==6.0.3
+tensorflow>=2.13.0
+huggingface-hub>=0.20.0
+Pillow>=10.0.0
+numpy>=1.24.0

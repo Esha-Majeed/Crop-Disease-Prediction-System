@@ -1,0 +1,201 @@
+{% extends 'prediction/base.html' %}
+
+{% block title %}Sign In | CropAI Ecosystem{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block extra_css %}
+    main {
+        padding-top: 0 !important;
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                    url('https://images.unsplash.com/photo-1560493676-04071c5f467b?auto=format&fit=crop&q=80&w=1920');
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        min-height: 100vh; /* Ensure it covers whole screen height */
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        margin: 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .auth-container {
+        width: 100%;
+        max-width: 440px;
+        padding: 20px;
+        z-index: 10;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .auth-card {
+        background: rgba(255, 255, 255, 0.15); /* Frosted Crystal Glass */
+        backdrop-filter: blur(25px) saturate(180%);
+        -webkit-backdrop-filter: blur(25px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 28px;
+        padding: 1.8rem 3.2rem 2.2rem;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.4);
+        color: white;
+        text-align: center;
+        width: 100%;
+        animation: cardEntrance 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes cardEntrance {
+        from { opacity: 0; transform: rotateX(-10deg) translateY(50px); }
+        to { opacity: 1; transform: rotateX(0) translateY(0); }
+    }
+
+    .auth-header i {
+        font-size: 3.5rem;
+        color: var(--primary-light);
+        margin-bottom: 1.5rem;
+        filter: drop-shadow(0 0 15px rgba(82, 183, 136, 0.5));
+    }
+
+    .auth-header h2 {
+        font-size: 1.8rem; /* Smaller header from 2.2rem */
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+        letter-spacing: -0.5px;
+    }
+
+    .auth-header p {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 0.8rem; /* Reduced margin from 1.2rem */
+    }
+
+    .form-group {
+        position: relative;
+        margin-bottom: 0.8rem; /* Absolute minimal margin */
+        text-align: left;
+    }
+
+    .form-group i {
+        display: none;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 14px 20px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        color: white;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.95rem;
+        transition: var(--transition);
+    }
+
+    .form-group input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .form-group input:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: var(--primary-light);
+        outline: none;
+        box-shadow: 0 0 20px rgba(82, 183, 136, 0.2);
+    }
+
+    .form-group input:focus + i {
+        color: var(--primary-light);
+    }
+
+    .btn-auth {
+        width: 100%;
+        padding: 14px; /* Moderate button */
+        background: var(--primary-light);
+        color: var(--primary-dark);
+        border: none;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: var(--transition);
+        margin-top: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-auth:hover {
+        background: #fff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .messages {
+        list-style: none;
+        margin-bottom: 2rem;
+    }
+
+    .messages li {
+        padding: 12px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        margin-bottom: 10px;
+        backdrop-filter: blur(10px);
+    }
+
+    .error { background: rgba(231, 76, 60, 0.2); color: #ff9f9f; border: 1px solid rgba(231, 76, 60, 0.3); }
+    .info { background: rgba(52, 152, 219, 0.2); color: #a5d8ff; border: 1px solid rgba(52, 152, 219, 0.3); }
+
+    .auth-footer {
+        margin-top: 2rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .auth-footer a {
+        color: var(--primary-light);
+        text-decoration: none;
+        font-weight: 600;
+        transition: var(--transition);
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+        color: #fff;
+    }
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header" style="margin-bottom: 1rem;">
+            <h2 style="margin-bottom: 0.05rem;">System Login</h2>
+            <p>Access the CropAI workspace</p>
+        </div>
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="username" id="id_username" required placeholder="Username">
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" id="id_password" required placeholder="Password">
+            </div>
+            
+
+            <button type="submit" class="btn-auth">Log In</button>
+            <div class="auth-footer" style="margin-top: 1.2rem;">Don't have an account? <a href="{% url 'signup' %}">Register here</a></div>
+    </div>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}

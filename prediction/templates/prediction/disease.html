@@ -1,0 +1,904 @@
+{% extends 'prediction/base.html' %}
+{% load static %}
+{% block title %}Disease Library — CropAI Disease Prediction System{% endblock %}
+
+{% block extra_css %}
+<style>
+:root {
+  --green:#10b981;--green-dark:#064e3b;--green-mid:#065f46;
+  --green-light:#34d399;--accent:#38EF7D;--accent2:#00C9A7;
+  --bg:#f0fdf7;--white:#ffffff;--muted:#6b7280;--border:#e5e7eb;
+  --r-sm:8px;--r-md:14px;--r-lg:22px;--r-xl:32px;
+  --font:'Poppins',sans-serif;
+
+  --fu:#2563eb;--fu-lt:#eff6ff;--fu-md:#bfdbfe;--fu-dk:#1e3a8a;--fu-glow:rgba(37,99,235,.22);
+  --vi:#e11d48;--vi-lt:#fff1f2;--vi-md:#fecdd3;--vi-dk:#881337;--vi-glow:rgba(225,29,72,.22);
+  --ba:#7c3aed;--ba-lt:#f5f3ff;--ba-md:#ddd6fe;--ba-dk:#4c1d95;--ba-glow:rgba(124,58,237,.22);
+  --de:#d97706;--de-lt:#fffbeb;--de-md:#fde68a;--de-dk:#78350f;--de-glow:rgba(217,119,6,.22);
+  --he:#16a34a;--he-lt:#f0fdf4;--he-md:#bbf7d0;--he-dk:#14532d;--he-glow:rgba(22,163,74,.22);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:#1a1a1a;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4,h5,h6,p,a,div,button,span{font-family:var(--font)!important}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+
+/* ══ KEYFRAMES ══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes kenBurns{0%{transform:scale(1)}50%{transform:scale(1.05) translate(-.8%,-.4%)}100%{transform:scale(1)}}
+@keyframes shimmer{0%{transform:translateX(-100%) skewX(-15deg)}100%{transform:translateX(200%) skewX(-15deg)}}
+@keyframes iconBounce{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-8px) scale(1.15)}60%{transform:translateY(-3px) scale(1.05)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes ripple{0%{transform:scale(0);opacity:.5}100%{transform:scale(4);opacity:0}}
+@keyframes gradShift{0%{background-position:0%}100%{background-position:200%}}
+@keyframes glowPulse{0%,100%{box-shadow:0 4px 16px rgba(0,0,0,.06)}50%{box-shadow:0 8px 32px rgba(0,0,0,.13)}}
+@keyframes tagSlide{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes specCount{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes badgePop{0%{opacity:0;transform:scale(0.6) translateY(-4px)}80%{transform:scale(1.1)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes topBarSlide{from{transform:scaleX(0);transform-origin:left}to{transform:scaleX(1)}}
+@keyframes pvSlideIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:translateX(0)}}
+@keyframes mstatBounce{0%{opacity:0;transform:translateY(20px) scale(.9)}60%{transform:translateY(-4px) scale(1.04)}100%{opacity:1;transform:none}}
+@keyframes gcFlip{0%{opacity:0;transform:perspective(600px) rotateY(12deg) translateY(20px)}100%{opacity:1;transform:perspective(600px) rotateY(0) translateY(0)}}
+@keyframes faqSlide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
+
+/* Card entrance — more dramatic lift+scale */
+@keyframes cardEntrance{
+  0%  {opacity:0;transform:translateY(50px) scale(.88) rotateX(10deg)}
+  55% {transform:translateY(-8px) scale(1.025) rotateX(0)}
+  75% {transform:translateY(3px) scale(.998)}
+  100%{opacity:1;transform:translateY(0) scale(1) rotateX(0)}
+}
+
+/* Image zoom-in on card entrance */
+@keyframes imgReveal{
+  from{transform:scale(1.18);opacity:.4}
+  to  {transform:scale(1);   opacity:1}
+}
+
+/* Floating glow ring behind card on hover */
+@keyframes hoverGlow{
+  0%,100%{opacity:.55;transform:scale(1)}
+  50%    {opacity:.85;transform:scale(1.06)}
+}
+
+/* ══ SCROLL REVEAL ══ */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .55s ease,transform .55s ease}
+.reveal.from-left{transform:translateX(-40px)}.reveal.from-right{transform:translateX(40px)}
+.reveal.visible{opacity:1;transform:none}
+.reveal.d1{transition-delay:.05s}.reveal.d2{transition-delay:.12s}.reveal.d3{transition-delay:.19s}
+.reveal.d4{transition-delay:.26s}.reveal.d5{transition-delay:.33s}.reveal.d6{transition-delay:.4s}
+
+/* ══ HERO ══ */
+.page-hero{position:relative;min-height:46vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:110px 6% 60px;overflow:hidden}
+.page-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;animation:kenBurns 18s ease-in-out infinite}
+.page-hero-overlay{position:absolute;inset:0;background:linear-gradient(155deg,rgba(2,10,6,.92) 0%,rgba(3,32,22,.86) 50%,rgba(6,55,40,.83) 100%)}
+.page-hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(56,239,125,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,239,125,.05) 1px,transparent 1px);background-size:52px 52px}
+.h-orb{position:absolute;border-radius:50%;filter:blur(72px);pointer-events:none}
+.h-orb1{width:320px;height:320px;background:rgba(16,185,129,.13);top:-60px;left:-60px}
+.h-orb2{width:200px;height:200px;background:rgba(56,239,125,.08);bottom:40px;right:-30px}
+.page-hero-inner{position:relative;z-index:2;max-width:720px;margin:0 auto}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(56,239,125,.12);border:1px solid rgba(56,239,125,.32);color:var(--accent);font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:1rem;animation:fadeUp .7s ease both}
+.hero-pill::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite;flex-shrink:0}
+.page-hero h1{font-size:clamp(1.9rem,4vw,2.9rem);font-weight:900;color:#fff;line-height:1.15;letter-spacing:-1px;margin-bottom:.8rem;animation:fadeUp 1s ease .18s both;text-shadow:0 4px 28px rgba(0,0,0,.45)}
+.page-hero h1 em{font-style:normal;color:var(--accent)}
+.page-hero p.hero-sub{font-size:.9rem;color:rgba(255,255,255,.72);line-height:1.7;max-width:540px;margin:0 auto 1.6rem;animation:fadeUp 1s ease .38s both;text-align:center}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s ease .58s both}
+.btn-g{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--green-dark);font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.6rem 1.4rem;border-radius:50px;border:2px solid var(--accent);transition:transform .3s,box-shadow .3s}
+.btn-g:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 14px 30px rgba(56,239,125,.45)}
+.btn-o{display:inline-flex;align-items:center;gap:7px;background:transparent;color:#fff;font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.6rem 1.4rem;border-radius:50px;border:2px solid rgba(255,255,255,.35);transition:transform .3s,background .3s}
+.btn-o:hover{transform:translateY(-4px) scale(1.04);background:rgba(255,255,255,.1)}
+
+/* ══ SECTION HELPERS ══ */
+.sec{padding:2.5rem 6%;background:var(--bg)}
+.sec-w{padding:2.5rem 6%;background:#fff}
+.sec-hd{text-align:center;margin-bottom:1.8rem;max-width:780px;margin-left:auto;margin-right:auto}
+.sec-tag{display:inline-block;background:#dcfce7;color:var(--green-mid);font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 14px;border-radius:50px;margin-bottom:.5rem}
+.sec-desc{font-size:.84rem;color:#4b5563;line-height:1.7;text-align:center;font-weight:500;max-width:600px;margin:.4rem auto 0}
+.section-title{font-size:clamp(1.45rem,2.8vw,2rem)!important;font-weight:900!important;color:var(--green-dark)!important;letter-spacing:-.4px;line-height:1.2;margin:.3rem 0 .4rem;text-align:center}
+.section-title span.accent{color:var(--green)!important}
+.section-title-line{display:block;width:46px;height:3px;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:3px;margin:.35rem auto .7rem}
+
+/* ══ QUICK STATS ══ */
+.mini-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:1000px;margin:.8rem auto 0}
+.mstat{padding:.9rem .7rem;text-align:center;border-radius:16px;border:1.5px solid transparent;box-shadow:0 5px 20px rgba(0,0,0,.07);transition:all .4s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden}
+.mstat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.mstat:nth-child(1){background:linear-gradient(145deg,#bae6fd,#e0f2fe);border-color:#7dd3fc}
+.mstat:nth-child(1)::before{background:linear-gradient(90deg,#0ea5e9,#38bdf8)}
+.mstat:nth-child(1) .mstat-num{color:#0369a1}.mstat:nth-child(1) .mstat-lbl{color:#075985}
+.mstat:nth-child(2){background:linear-gradient(145deg,#a7f3d0,#d1fae5);border-color:#6ee7b7}
+.mstat:nth-child(2)::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.mstat:nth-child(2) .mstat-num{color:#065f46}.mstat:nth-child(2) .mstat-lbl{color:#047857}
+.mstat:nth-child(3){background:linear-gradient(145deg,#fde68a,#fef3c7);border-color:#fbbf24}
+.mstat:nth-child(3)::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.mstat:nth-child(3) .mstat-num{color:#92400e}.mstat:nth-child(3) .mstat-lbl{color:#b45309}
+.mstat:nth-child(4){background:linear-gradient(145deg,#ddd6fe,#ede9fe);border-color:#a78bfa}
+.mstat:nth-child(4)::before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.mstat:nth-child(4) .mstat-num{color:#4c1d95}.mstat:nth-child(4) .mstat-lbl{color:#6d28d9}
+.mstat:nth-child(5){background:linear-gradient(145deg,#fecdd3,#fee2e2);border-color:#fca5a5}
+.mstat:nth-child(5)::before{background:linear-gradient(90deg,#e11d48,#fb7185)}
+.mstat:nth-child(5) .mstat-num{color:#9f1239}.mstat:nth-child(5) .mstat-lbl{color:#be123c}
+.mstat:hover{transform:translateY(-9px) scale(1.05)!important;box-shadow:0 16px 36px rgba(0,0,0,.13)}
+.mstat-emoji{font-size:1.2rem;margin-bottom:4px;display:block}
+.mstat-num{font-size:1.7rem;font-weight:900;line-height:1;margin-bottom:3px}
+.mstat-lbl{font-size:.66rem;font-weight:700;letter-spacing:.3px}
+
+/* ══ FILTER BAR ══ */
+.filter-bar-container{display:flex;justify-content:center;position:sticky;top:75px;z-index:99;margin:1.5rem 6% 2.5rem;pointer-events:none}
+.filter-bar{background:rgba(255,255,255,0.97);backdrop-filter:blur(14px);border:2px solid rgba(6,78,59,0.15);padding:.6rem .8rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;border-radius:50px;box-shadow:0 12px 40px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.06);pointer-events:auto}
+.filter-lbl{font-size:.7rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#064e3b;margin-left:8px;margin-right:4px}
+.filter-btn{display:inline-flex;align-items:center;gap:7px;font-size:.72rem;font-weight:800;padding:9px 20px;border-radius:50px;cursor:pointer;border:2px solid transparent;background:transparent;color:#1f2937;letter-spacing:.3px;transition:all .3s cubic-bezier(.22,1,.36,1)}
+.filter-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px rgba(0,0,0,.1)}
+.filter-btn.all-btn{background:#064e3b;color:#fff;border-color:#064e3b;box-shadow:0 4px 12px rgba(6,78,59,.25)}
+.filter-btn.all-btn.active{background:#022c1e;color:#38EF7D;border-color:#022c1e;box-shadow:0 6px 18px rgba(6,78,59,.45);transform:translateY(-2px)}
+.filter-btn.all-btn:hover:not(.active){background:#043d2e;color:#fff;transform:translateY(-1px)}
+.filter-btn.fu-btn{color:#1e3a8a;background:#eff6ff;border-color:#bfdbfe}
+.filter-btn.fu-btn.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8;box-shadow:0 6px 18px rgba(37,99,235,.35);transform:translateY(-2px)}
+.filter-btn.fu-btn:hover:not(.active){background:#dbeafe;border-color:#93c5fd;transform:translateY(-1px)}
+.filter-btn.vi-btn{color:#881337;background:#fff1f2;border-color:#fecdd3}
+.filter-btn.vi-btn.active{background:#e11d48;color:#fff;border-color:#e11d48;box-shadow:0 6px 18px rgba(225,29,72,.35);transform:translateY(-2px)}
+.filter-btn.vi-btn:hover:not(.active){background:#ffe4e6;border-color:#fda4af;transform:translateY(-1px)}
+.filter-btn.ba-btn{color:#4c1d95;background:#f5f3ff;border-color:#ddd6fe}
+.filter-btn.ba-btn.active{background:#7c3aed;color:#fff;border-color:#7c3aed;box-shadow:0 6px 18px rgba(124,58,237,.35);transform:translateY(-2px)}
+.filter-btn.ba-btn:hover:not(.active){background:#ede9fe;border-color:#c4b5fd;transform:translateY(-1px)}
+.filter-btn.de-btn{color:#78350f;background:#fffbeb;border-color:#fde68a}
+.filter-btn.de-btn.active{background:#d97706;color:#fff;border-color:#d97706;box-shadow:0 6px 18px rgba(217,119,6,.35);transform:translateY(-2px)}
+.filter-btn.de-btn:hover:not(.active){background:#fef3c7;border-color:#fcd34d;transform:translateY(-1px)}
+.filter-btn.he-btn{color:#14532d;background:#f0fdf4;border-color:#bbf7d0}
+.filter-btn.he-btn.active{background:#16a34a;color:#fff;border-color:#16a34a;box-shadow:0 6px 18px rgba(22,163,74,.35);transform:translateY(-2px)}
+.filter-btn.he-btn:hover:not(.active){background:#dcfce7;border-color:#86efac;transform:translateY(-1px)}
+
+/* ══ HOW-TO GUIDE ══ */
+.guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:1060px;margin:0 auto}
+.gc{border-radius:var(--r-lg);overflow:hidden;border:1.5px solid var(--border);background:#fff;position:relative;transition:transform .4s cubic-bezier(.175,.885,.32,1.275),box-shadow .4s,border-color .25s}
+.gc:hover{transform:translateY(-10px)}
+.gc.blue:hover{border-color:var(--fu);box-shadow:0 20px 44px rgba(37,99,235,.13)}
+.gc.rose:hover{border-color:var(--vi);box-shadow:0 20px 44px rgba(225,29,72,.13)}
+.gc.violet:hover{border-color:var(--ba);box-shadow:0 20px 44px rgba(124,58,237,.13)}
+.gc::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none;z-index:10}
+.gc:hover::after{animation:shimmer .6s ease forwards}
+.gc-stripe{height:4px}
+.blue .gc-stripe{background:linear-gradient(90deg,#1d4ed8,#93c5fd,#1d4ed8);background-size:200%;animation:gradShift 3s ease infinite}
+.rose .gc-stripe{background:linear-gradient(90deg,#be123c,#fb7185,#be123c);background-size:200%;animation:gradShift 3s ease infinite}
+.violet .gc-stripe,.violet .gc-stripe{background:linear-gradient(90deg,#6d28d9,#a78bfa,#6d28d9);background-size:200%;animation:gradShift 3s ease infinite}
+.gc-body{padding:1.5rem 1.5rem 1.8rem}
+.gc-num{font-size:4rem;font-weight:900;position:absolute;bottom:6px;right:12px;opacity:.06;line-height:1;pointer-events:none;transition:opacity .35s}
+.blue .gc-num{color:var(--fu)}.rose .gc-num{color:var(--vi)}.violet .gc-num{color:var(--ba)}
+.gc:hover .gc-num{opacity:.13}
+.gc-tag{display:inline-flex;align-items:center;gap:5px;font-size:.55rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:20px;margin-bottom:.8rem}
+.blue .gc-tag{background:var(--fu-lt);color:var(--fu);border:1px solid var(--fu-md)}
+.rose .gc-tag{background:var(--vi-lt);color:var(--vi);border:1px solid var(--vi-md)}
+.violet .gc-tag{background:var(--ba-lt);color:var(--ba);border:1px solid var(--ba-md)}
+.gc-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1rem;margin-bottom:.9rem;box-shadow:0 6px 16px rgba(0,0,0,.14);transition:transform .4s cubic-bezier(.175,.885,.32,1.275)}
+.gc:hover .gc-icon{animation:iconBounce .55s ease forwards}
+.blue .gc-icon{background:linear-gradient(135deg,#2563eb,#60a5fa);color:#fff}
+.rose .gc-icon{background:linear-gradient(135deg,#e11d48,#fb7185);color:#fff}
+.violet .gc-icon{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff}
+.gc h4{font-size:.94rem!important;font-weight:800!important;margin-bottom:.4rem;line-height:1.2}
+.blue h4{color:var(--fu-dk)!important}.rose h4{color:var(--vi-dk)!important}.violet h4{color:var(--ba-dk)!important}
+.gc p{font-size:.8rem!important;color:#374151!important;line-height:1.65;text-align:justify;margin-bottom:0}
+
+/* ══ DISEASE GRID ══ */
+.dis-section{padding:2.5rem 6% 4rem;background:var(--bg)}
+.dis-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2rem;max-width:1200px;margin:0 auto}
+
+/* ── Disease Card ── */
+.dc-wrap{display:flex;height:100%}
+.dc{
+  display:flex;flex-direction:column;width:100%;
+  border-radius:var(--r-lg);overflow:hidden;background:#fff;
+  border:1.5px solid var(--border);
+  box-shadow:0 4px 16px rgba(0,0,0,.06);
+  position:relative;
+  transition:transform .4s cubic-bezier(.175,.885,.32,1.275),box-shadow .4s,border-color .3s;
+}
+.dc::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:4px 4px 0 0;z-index:2}
+.dc::after{content:'';position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%) skewX(-15deg);pointer-events:none;z-index:10}
+.dc:hover::after{animation:shimmer .65s ease forwards}
+.dc:hover{transform:translateY(-10px) scale(1.015)}
+
+/* Glow ring behind card */
+.dc-wrap::before{
+  content:'';position:absolute;inset:-3px;border-radius:calc(var(--r-lg) + 3px);
+  opacity:0;transition:opacity .35s ease;pointer-events:none;z-index:0;
+  filter:blur(12px);
+}
+.dc-wrap:hover::before{opacity:1}
+.dc-wrap[data-type="fu"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(37,99,235,.35),transparent 70%)}
+.dc-wrap[data-type="vi"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(225,29,72,.35),transparent 70%)}
+.dc-wrap[data-type="ba"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.35),transparent 70%)}
+.dc-wrap[data-type="de"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(217,119,6,.35),transparent 70%)}
+.dc-wrap[data-type="he"]::before{background:radial-gradient(ellipse at 50% 0%,rgba(22,163,74,.35),transparent 70%)}
+
+.dc.fu{background:linear-gradient(145deg,#f0f9ff,#eff6ff);border-color:#bfdbfe}
+.dc.fu::before{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
+.dc.fu:hover{box-shadow:0 22px 48px var(--fu-glow);border-color:var(--fu)}
+.dc.vi{background:linear-gradient(145deg,#fff0f2,#fff1f2);border-color:var(--vi-md)}
+.dc.vi::before{background:linear-gradient(90deg,#be123c,#fb7185)}
+.dc.vi:hover{box-shadow:0 22px 48px var(--vi-glow);border-color:var(--vi)}
+.dc.ba{background:linear-gradient(145deg,#f8f5ff,#f5f3ff);border-color:var(--ba-md)}
+.dc.ba::before{background:linear-gradient(90deg,#6d28d9,#a78bfa)}
+.dc.ba:hover{box-shadow:0 22px 48px var(--ba-glow);border-color:var(--ba)}
+.dc.de{background:linear-gradient(145deg,#fffceb,#fffbeb);border-color:var(--de-md)}
+.dc.de::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.dc.de:hover{box-shadow:0 22px 48px var(--de-glow);border-color:var(--de)}
+.dc.he{background:linear-gradient(145deg,#f2fdf5,#f0fdf4);border-color:var(--he-md)}
+.dc.he::before{background:linear-gradient(90deg,#15803d,#4ade80)}
+.dc.he:hover{box-shadow:0 22px 48px var(--he-glow);border-color:var(--he)}
+
+/* ── Image — LARGER height ── */
+.dc-img{
+  position:relative;overflow:hidden;
+  height:160px;      /* ← was 72px */
+  flex-shrink:0;
+}
+.dc-img img{
+  width:100%;height:100%;object-fit:cover;object-position:center;
+  transition:transform .7s cubic-bezier(.22,1,.36,1),filter .5s ease;
+  filter:brightness(.95) saturate(1.05);
+}
+.dc:hover .dc-img img{transform:scale(1.1);filter:brightness(1.05) saturate(1.15)}
+/* bottom gradient only — so top of image is fully visible */
+.dc-img::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.5));
+}
+
+.dc-badges{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
+.dc-type{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:.52rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#fff;backdrop-filter:blur(12px);background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15)}
+.tdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.fu .tdot{background:#60a5fa}.vi .tdot{background:#fb7185}
+.ba .tdot{background:#a78bfa}.de .tdot{background:#fcd34d}.he .tdot{background:#4ade80}
+.dc-risk{padding:4px 10px;border-radius:20px;font-size:.52rem;font-weight:700;text-transform:uppercase;color:#fff;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15)}
+.r-hi{background:rgba(220,38,38,.8)}.r-md{background:rgba(180,83,9,.8)}.r-lo{background:rgba(22,163,74,.8)}
+
+/* ── Body — compact ── */
+.dc-body{padding:.75rem 1rem 1rem;display:flex;flex-direction:column;flex-grow:1}
+.dc-sci{font-size:.56rem;font-style:italic;font-weight:600;letter-spacing:.2px;margin-bottom:.15rem}
+.fu .dc-sci{color:var(--fu)}.vi .dc-sci{color:var(--vi)}
+.ba .dc-sci{color:var(--ba)}.de .dc-sci{color:var(--de)}.he .dc-sci{color:var(--he)}
+
+.dc-body h3{font-size:.88rem!important;font-weight:800!important;letter-spacing:-.3px;line-height:1.2;margin-bottom:.3rem}
+.fu .dc-body h3{color:var(--fu-dk)!important}.vi .dc-body h3{color:var(--vi-dk)!important}
+.ba .dc-body h3{color:var(--ba-dk)!important}.de .dc-body h3{color:var(--de-dk)!important}.he .dc-body h3{color:var(--he-dk)!important}
+
+.dc-desc{font-size:.71rem!important;color:#4b5563!important;line-height:1.65;margin-bottom:.8rem;text-align:justify}
+
+.tag-lbl{font-size:.46rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:.3rem;display:flex;align-items:center;gap:5px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:.6rem}
+.tag{font-size:.58rem;font-weight:700;padding:2px 9px;border-radius:20px;border:1px solid;cursor:default;transition:background .2s,color .2s,transform .18s}
+.fu .tag{background:var(--fu-lt);color:var(--fu-dk);border-color:var(--fu-md)}
+.vi .tag{background:var(--vi-lt);color:var(--vi-dk);border-color:var(--vi-md)}
+.ba .tag{background:var(--ba-lt);color:var(--ba-dk);border-color:var(--ba-md)}
+.de .tag{background:var(--de-lt);color:var(--de-dk);border-color:var(--de-md)}
+.he .tag{background:var(--he-lt);color:var(--he-dk);border-color:var(--he-md)}
+.tag:hover{transform:translateY(-2px)}
+.fu .tag:hover{background:var(--fu);color:#fff;border-color:var(--fu)}
+.vi .tag:hover{background:var(--vi);color:#fff;border-color:var(--vi)}
+.ba .tag:hover{background:var(--ba);color:#fff;border-color:var(--ba)}
+.de .tag:hover{background:var(--de);color:#fff;border-color:var(--de)}
+.he .tag:hover{background:var(--he);color:#fff;border-color:var(--he)}
+
+.dc-specs{display:grid;grid-template-columns:repeat(3,1fr);border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--border);margin-top:auto}
+.sp{padding:7px 6px;text-align:center;border-right:1px solid var(--border);transition:background .25s}
+.sp:last-child{border-right:none}
+.sp-l{display:block;font-size:.44rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:2px}
+.sp-v{display:block;font-size:.76rem;font-weight:900;color:#1a1a1a}
+.fu .sp{background:rgba(239,246,255,.6)}.vi .sp{background:rgba(255,241,242,.6)}
+.ba .sp{background:rgba(245,243,255,.6)}.de .sp{background:rgba(255,251,235,.6)}.he .sp{background:rgba(240,253,244,.6)}
+.sp:hover{background:rgba(255,255,255,.9)}
+
+/* ══ NOTE BOX ══ */
+.note-box{max-width:1180px;margin:1.2rem auto 0;padding:.9rem 1.3rem;background:#fffbeb;border-left:3px solid #f59e0b;border-radius:0 var(--r-sm) var(--r-sm) 0;font-size:.78rem;color:#78350f;font-weight:600;display:flex;gap:9px;align-items:flex-start}
+.note-box i{color:#f59e0b;flex-shrink:0;margin-top:2px}
+
+/* ══ PREVENTION ══ */
+.prev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;max-width:1060px;margin:0 auto}
+.pv{display:flex;gap:1.1rem;align-items:flex-start;padding:1.3rem 1.4rem;background:#fff;border:1.5px solid var(--border);border-radius:var(--r-lg);position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.175,.885,.32,1.275),box-shadow .4s,border-color .3s}
+.pv::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:4px 4px 0 0}
+.pv::after{content:'';position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%) skewX(-15deg);pointer-events:none;z-index:10}
+.pv:hover::after{animation:shimmer .65s ease forwards}
+.pv:hover{transform:translateY(-7px) scale(1.01)}
+.pv:nth-child(1){background:linear-gradient(145deg,#f0f9ff,#eff6ff);border-color:#93c5fd}
+.pv:nth-child(1)::before{background:linear-gradient(90deg,#0ea5e9,#38bdf8)}
+.pv:nth-child(1):hover{box-shadow:0 18px 42px rgba(14,165,233,.18);border-color:#38bdf8}
+.pv:nth-child(2){background:linear-gradient(145deg,#f0fdf4,#dcfce7);border-color:#6ee7b7}
+.pv:nth-child(2)::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.pv:nth-child(2):hover{box-shadow:0 18px 42px rgba(16,185,129,.18);border-color:#34d399}
+.pv:nth-child(3){background:linear-gradient(145deg,#fffbeb,#fef3c7);border-color:#fcd34d}
+.pv:nth-child(3)::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.pv:nth-child(3):hover{box-shadow:0 18px 42px rgba(245,158,11,.18);border-color:#fbbf24}
+.pv:nth-child(4){background:linear-gradient(145deg,#f5f3ff,#ede9fe);border-color:#c4b5fd}
+.pv:nth-child(4)::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+.pv:nth-child(4):hover{box-shadow:0 18px 42px rgba(139,92,246,.18);border-color:#a78bfa}
+.pv-ico{width:44px;height:44px;flex-shrink:0;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.05rem;box-shadow:0 6px 16px rgba(0,0,0,.14);transition:transform .4s cubic-bezier(.175,.885,.32,1.275)}
+.pv:hover .pv-ico{animation:iconBounce .55s ease forwards}
+.pv:nth-child(1) .pv-ico{background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#fff}
+.pv:nth-child(2) .pv-ico{background:linear-gradient(135deg,#10b981,#34d399);color:#fff}
+.pv:nth-child(3) .pv-ico{background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#fff}
+.pv:nth-child(4) .pv-ico{background:linear-gradient(135deg,#8b5cf6,#a78bfa);color:#fff}
+.pv h4{font-size:.9rem!important;font-weight:800!important;margin-bottom:.3rem}
+.pv:nth-child(1) h4{color:#0369a1!important}.pv:nth-child(2) h4{color:#065f46!important}
+.pv:nth-child(3) h4{color:#92400e!important}.pv:nth-child(4) h4{color:#4c1d95!important}
+.pv p{font-size:.77rem!important;color:#374151!important;line-height:1.65;text-align:justify;margin-bottom:0}
+
+/* ══ FAQ ══ */
+.faq-wrap{max-width:780px;margin:0 auto}
+.faq-item{background:#fff;border-radius:var(--r-md);border:1.5px solid var(--border);margin-bottom:.7rem;overflow:hidden;transition:transform .3s ease,box-shadow .3s ease,border-color .3s}
+.faq-item:hover{transform:translateX(4px)}
+.faq-item.open{box-shadow:0 6px 22px rgba(16,185,129,.12)}
+.faq-item:nth-child(1){border-left:4px solid #0ea5e9}.faq-item:nth-child(1).open{border-color:#0ea5e9;box-shadow:0 6px 22px rgba(14,165,233,.15)!important}
+.faq-item:nth-child(2){border-left:4px solid #10b981}.faq-item:nth-child(2).open{border-color:#10b981;box-shadow:0 6px 22px rgba(16,185,129,.15)!important}
+.faq-item:nth-child(3){border-left:4px solid #f59e0b}.faq-item:nth-child(3).open{border-color:#f59e0b;box-shadow:0 6px 22px rgba(245,158,11,.15)!important}
+.faq-item:nth-child(4){border-left:4px solid #8b5cf6}.faq-item:nth-child(4).open{border-color:#8b5cf6;box-shadow:0 6px 22px rgba(139,92,246,.15)!important}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;cursor:pointer;gap:1rem}
+.faq-q h5{font-size:.88rem!important;font-weight:700!important;color:var(--green-dark)!important;margin:0;line-height:1.4}
+.faq-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .3s,background .3s;font-size:.75rem}
+.faq-item:nth-child(1) .faq-icon{background:#e0f2fe;color:#0369a1}.faq-item:nth-child(1).open .faq-icon{background:#0ea5e9;color:#fff;transform:rotate(45deg)}
+.faq-item:nth-child(2) .faq-icon{background:#dcfce7;color:#065f46}.faq-item:nth-child(2).open .faq-icon{background:#10b981;color:#fff;transform:rotate(45deg)}
+.faq-item:nth-child(3) .faq-icon{background:#fef3c7;color:#92400e}.faq-item:nth-child(3).open .faq-icon{background:#f59e0b;color:#fff;transform:rotate(45deg)}
+.faq-item:nth-child(4) .faq-icon{background:#ede9fe;color:#4c1d95}.faq-item:nth-child(4).open .faq-icon{background:#8b5cf6;color:#fff;transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq-a-inner{padding:0 1.2rem 1rem;font-size:.83rem;color:#374151;line-height:1.7}
+.faq-item.open .faq-a{max-height:300px}
+
+/* ══ CTA ══ */
+.cta-wrap{padding:1.8rem 6%;background:var(--bg)}
+.cta-inner{max-width:1060px;margin:0 auto;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);border-radius:var(--r-xl);padding:2.4rem 2rem;text-align:center;position:relative;overflow:hidden;border:2px solid #6ee7b7;box-shadow:0 16px 48px rgba(16,185,129,.18)}
+.cta-inner::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(16,185,129,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(16,185,129,.06) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.cta-inner h2{font-size:clamp(1.4rem,2.8vw,2rem)!important;font-weight:900!important;color:var(--green-dark)!important;margin-bottom:.6rem;position:relative;z-index:1}
+.cta-inner p{font-size:.88rem;color:#065f46!important;max-width:480px;margin:0 auto 1.4rem;line-height:1.7;position:relative;z-index:1;font-weight:500}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.btn-cta-w{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--green-dark);font-weight:800;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.65rem 1.6rem;border-radius:50px;border:2px solid var(--accent);transition:transform .3s,box-shadow .3s}
+.btn-cta-w:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 12px 28px rgba(56,239,125,.45)}
+.btn-cta-o{display:inline-flex;align-items:center;gap:7px;background:transparent;color:var(--green-dark);font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.65rem 1.6rem;border-radius:50px;border:2px solid var(--green-dark);transition:transform .3s,background .3s}
+.btn-cta-o:hover{transform:translateY(-4px) scale(1.04);background:rgba(6,78,59,.08)}
+
+/* ══ RIPPLE ══ */
+.ripple-circle{position:absolute;border-radius:50%;width:60px;height:60px;margin:-30px;pointer-events:none;z-index:5;animation:ripple .6s ease-out forwards}
+
+/* ══ CARD ENTRANCE ANIMATIONS ══ */
+.dc-wrap.visible .dc{
+  animation:cardEntrance .75s cubic-bezier(.175,.885,.32,1.275) both;
+}
+.dc-wrap.visible.d1 .dc{animation-delay:.04s}
+.dc-wrap.visible.d2 .dc{animation-delay:.16s}
+.dc-wrap.visible.d3 .dc{animation-delay:.28s}
+
+.dc-wrap.visible .dc::before{
+  animation:topBarSlide .55s cubic-bezier(.22,1,.36,1) .35s both;
+}
+
+/* Image reveals with zoom-out on entrance */
+.dc-wrap.visible .dc-img img{
+  animation:imgReveal .7s cubic-bezier(.22,1,.36,1) .1s both;
+}
+
+.dc-wrap.visible .dc-type{animation:badgePop .45s cubic-bezier(.175,.885,.32,1.275) .42s both}
+.dc-wrap.visible .dc-risk{animation:badgePop .45s cubic-bezier(.175,.885,.32,1.275) .52s both}
+
+.dc-wrap.visible .tags .tag:nth-child(1){animation:tagSlide .35s ease .58s both}
+.dc-wrap.visible .tags .tag:nth-child(2){animation:tagSlide .35s ease .68s both}
+.dc-wrap.visible .tags .tag:nth-child(3){animation:tagSlide .35s ease .78s both}
+
+.dc-wrap.visible .sp:nth-child(1){animation:specCount .4s ease .62s both}
+.dc-wrap.visible .sp:nth-child(2){animation:specCount .4s ease .70s both}
+.dc-wrap.visible .sp:nth-child(3){animation:specCount .4s ease .78s both}
+
+.mstat.anim-ready{animation:mstatBounce .6s cubic-bezier(.175,.885,.32,1.275) both}
+.gc.anim-ready{animation:gcFlip .6s cubic-bezier(.175,.885,.32,1.275) both}
+.pv.anim-ready{animation:pvSlideIn .55s cubic-bezier(.22,1,.36,1) both}
+.faq-item.anim-ready{animation:faqSlide .5s cubic-bezier(.22,1,.36,1) both}
+
+.dc:hover,.pv:hover,.gc:hover,.mstat:hover{animation:none!important}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:1040px){.dis-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:860px){
+  .guide-grid{grid-template-columns:1fr}
+  .dis-grid{grid-template-columns:1fr 1fr}
+  .prev-grid{grid-template-columns:1fr}
+  .mini-stats{grid-template-columns:repeat(3,1fr)}
+  .filter-bar-container{top:60px;margin-bottom:1.5rem}
+}
+@media(max-width:580px){
+  .dis-grid{grid-template-columns:1fr}
+  .mini-stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══ -->
+<section class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1542382156909-9ae37b3f56fd?auto=format&fit=crop&q=85&w=1800')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-grid"></div>
+  <div class="h-orb h-orb1"></div>
+  <div class="h-orb h-orb2"></div>
+  <div class="page-hero-inner">
+    <div class="hero-pill">AI Disease Reference &mdash; CropAI Diagnostic Engine</div>
+    <h1>Crop <em>Disease</em> Library</h1>
+    <p class="hero-sub">Comprehensive disease reference covering symptoms, causes, and risk levels for all crops in our AI detection system.</p>
+    <div class="hero-btns">
+      <a href="#diseases" class="btn-g"><i class="fas fa-search"></i> Browse Diseases</a>
+      <a href="{% url 'home' %}#diagnostic-lab" class="btn-o"><i class="fas fa-upload"></i> Diagnose Your Crop</a>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<!-- ═══ HOW TO USE ═══ -->
+<section class="sec-w">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">Quick Guide</span>
+    <h2 class="section-title">How to Use This <span class="accent">Library</span></h2>
+    <span class="section-title-line"></span>
+    <p class="sec-desc">Each disease entry is structured to help you identify crop problems fast and take the right action the moment CropAI flags an issue.</p>
+  </div>
+  <div class="guide-grid">
+    <div class="gc blue reveal d1">
+      <div class="gc-stripe"></div>
+      <div class="gc-body">
+        <span class="gc-num">01</span>
+        <span class="gc-tag">Step One</span>
+        <div class="gc-icon"><i class="fas fa-filter"></i></div>
+        <h4>Browse by Category</h4>
+        <p>Use the colour-coded filter bar to narrow diseases by type — Fungal, Viral, Bacterial, Deficiency, or Healthy.</p>
+      </div>
+    </div>
+    <div class="gc rose reveal d2">
+      <div class="gc-stripe"></div>
+      <div class="gc-body">
+        <span class="gc-num">02</span>
+        <span class="gc-tag">Step Two</span>
+        <div class="gc-icon"><i class="fas fa-search"></i></div>
+        <h4>Identify Key Symptoms</h4>
+        <p>Every card shows the scientific name, description, symptom tags, and a reference photo to help pinpoint the exact problem.</p>
+      </div>
+    </div>
+    <div class="gc violet reveal d3">
+      <div class="gc-stripe"></div>
+      <div class="gc-body">
+        <span class="gc-num">03</span>
+        <span class="gc-tag">Step Three</span>
+        <div class="gc-icon"><i class="fas fa-robot"></i></div>
+        <h4>Check AI Accuracy</h4>
+        <p>Each card shows the AI detection accuracy. Upload your leaf photo and get a full confidence score within minutes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ FILTER BAR ═══ -->
+<div class="filter-bar-container">
+  <div class="filter-bar">
+    <span class="filter-lbl">Filter:</span>
+    <button class="filter-btn all-btn active" onclick="filterDis('all',this)"><i class="fas fa-th-large" style="font-size:.62rem"></i>&nbsp; All</button>
+    <button class="filter-btn fu-btn" onclick="filterDis('fu',this)"><span class="filter-dot" style="background:#2563eb"></span> Fungal</button>
+    <button class="filter-btn vi-btn" onclick="filterDis('vi',this)"><span class="filter-dot" style="background:#e11d48"></span> Viral</button>
+    <button class="filter-btn ba-btn" onclick="filterDis('ba',this)"><span class="filter-dot" style="background:#7c3aed"></span> Bacterial</button>
+    <button class="filter-btn de-btn" onclick="filterDis('de',this)"><span class="filter-dot" style="background:#d97706"></span> Deficiency</button>
+    <button class="filter-btn he-btn" onclick="filterDis('he',this)"><span class="filter-dot" style="background:#16a34a"></span> Healthy</button>
+  </div>
+</div>
+
+
+<!-- ═══ DISEASE CARDS ═══ -->
+<section id="diseases" class="dis-section">
+  <div class="dis-grid">
+
+    <!-- 1 · Tomato Late Blight — fungal -->
+    <div class="dc-wrap reveal d1" data-type="fu">
+      <div class="dc fu">
+        <div class="dc-img">
+          <div class="dc-badges">
+            <div class="dc-type"><span class="tdot fu"></span> Fungal</div>
+            <span class="dc-risk r-hi">High Risk</span>
+          </div>
+          <img src="https://images.unsplash.com/photo-1591857177580-dc82b9ac4e1e?auto=format&fit=crop&q=80&w=700" alt="Tomato Late Blight" loading="lazy">
+        </div>
+        <div class="dc-body">
+          <div class="dc-sci">Phytophthora infestans</div>
+          <h3>Tomato Late Blight</h3>
+          <p class="dc-desc">Dark brown water-soaked lesions with white fungal growth on leaf undersides. Spreads explosively in cool, humid conditions causing catastrophic yield loss.</p>
+          <div class="tag-lbl"><i class="fas fa-exclamation-circle" style="color:var(--fu)"></i>&nbsp; Key Symptoms</div>
+          <div class="tags">
+            <span class="tag fu">Dark brown patches</span>
+            <span class="tag fu">White fungal growth</span>
+            <span class="tag fu">Water-soaked lesions</span>
+          </div>
+          <div class="dc-specs">
+            <div class="sp"><span class="sp-l">AI Accuracy</span><span class="sp-v">96.8%</span></div>
+            <div class="sp"><span class="sp-l">Crop</span><span class="sp-v">Tomato</span></div>
+            <div class="sp"><span class="sp-l">Risk</span><span class="sp-v" style="color:#dc2626">High</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2 · Tomato Mosaic Virus — viral -->
+    <div class="dc-wrap reveal d2" data-type="vi">
+      <div class="dc vi">
+        <div class="dc-img">
+          <div class="dc-badges">
+            <div class="dc-type"><span class="tdot vi"></span> Viral</div>
+            <span class="dc-risk r-hi">High Risk</span>
+          </div>
+          <img src="https://images.unsplash.com/photo-1592321675774-3de57f3ee0dc?auto=format&fit=crop&q=80&w=700" alt="Tomato Mosaic Virus" loading="lazy">
+        </div>
+        <div class="dc-body">
+          <div class="dc-sci">Tomato mosaic virus (ToMV)</div>
+          <h3>Tomato Mosaic Virus</h3>
+          <p class="dc-desc">Alternating light-dark mosaic patches cause leaf distortion and stunted growth. Spreads via contaminated tools with yield losses of 10–40%.</p>
+          <div class="tag-lbl"><i class="fas fa-exclamation-circle" style="color:var(--vi)"></i>&nbsp; Key Symptoms</div>
+          <div class="tags">
+            <span class="tag vi">Mosaic pattern</span>
+            <span class="tag vi">Leaf distortion</span>
+            <span class="tag vi">Stunted growth</span>
+          </div>
+          <div class="dc-specs">
+            <div class="sp"><span class="sp-l">AI Accuracy</span><span class="sp-v">96.5%</span></div>
+            <div class="sp"><span class="sp-l">Crop</span><span class="sp-v">Tomato</span></div>
+            <div class="sp"><span class="sp-l">Risk</span><span class="sp-v" style="color:#dc2626">High</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 · Wheat Stripe Rust — fungal -->
+    <div class="dc-wrap reveal d3" data-type="fu">
+      <div class="dc fu">
+        <div class="dc-img">
+          <div class="dc-badges">
+            <div class="dc-type"><span class="tdot fu"></span> Fungal</div>
+            <span class="dc-risk r-hi">High Risk</span>
+          </div>
+          <img src="https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&q=80&w=700" alt="Wheat Stripe Rust" loading="lazy">
+        </div>
+        <div class="dc-body">
+          <div class="dc-sci">Puccinia striiformis</div>
+          <h3>Wheat Stripe Rust</h3>
+          <p class="dc-desc">Yellow-orange pustule stripes along leaf veins releasing dense spore clouds. Pakistan's most damaging wheat disease — yield loss can exceed 70%.</p>
+          <div class="tag-lbl"><i class="fas fa-exclamation-circle" style="color:var(--fu)"></i>&nbsp; Key Symptoms</div>
+          <div class="tags">
+            <span class="tag fu">Yellow stripe pustules</span>
+            <span class="tag fu">Orange spore dust</span>
+            <span class="tag fu">Leaf yellowing</span>
+          </div>
+          <div class="dc-specs">
+            <div class="sp"><span class="sp-l">AI Accuracy</span><span class="sp-v">95.3%</span></div>
+            <div class="sp"><span class="sp-l">Crop</span><span class="sp-v">Wheat</span></div>
+            <div class="sp"><span class="sp-l">Risk</span><span class="sp-v" style="color:#dc2626">High</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 · Nitrogen Deficiency — deficiency -->
+    <div class="dc-wrap reveal d1" data-type="de">
+      <div class="dc de">
+        <div class="dc-img">
+          <div class="dc-badges">
+            <div class="dc-type"><span class="tdot de"></span> Deficiency</div>
+            <span class="dc-risk r-md">Moderate</span>
+          </div>
+          <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&q=80&w=700" alt="Nitrogen Deficiency" loading="lazy">
+        </div>
+        <div class="dc-body">
+          <div class="dc-sci">Nitrogen (N) Macronutrient Deficiency</div>
+          <h3>Nitrogen Deficiency</h3>
+          <p class="dc-desc">Progressive yellowing moving upward from lower leaves in a V-shaped pattern. Common in Pakistan's depleted soils — AI differentiates from viral yellowing via colour mapping.</p>
+          <div class="tag-lbl"><i class="fas fa-exclamation-circle" style="color:var(--de)"></i>&nbsp; Key Symptoms</div>
+          <div class="tags">
+            <span class="tag de">Pale yellow leaves</span>
+            <span class="tag de">V-shaped yellowing</span>
+            <span class="tag de">Stunted growth</span>
+          </div>
+          <div class="dc-specs">
+            <div class="sp"><span class="sp-l">AI Accuracy</span><span class="sp-v">92.4%</span></div>
+            <div class="sp"><span class="sp-l">Crop</span><span class="sp-v">Multi-Crop</span></div>
+            <div class="sp"><span class="sp-l">Risk</span><span class="sp-v" style="color:#d97706">Moderate</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 · Potato Early Blight — fungal -->
+    <div class="dc-wrap reveal d2" data-type="fu">
+      <div class="dc fu">
+        <div class="dc-img">
+          <div class="dc-badges">
+            <div class="dc-type"><span class="tdot fu"></span> Fungal</div>
+            <span class="dc-risk r-md">Moderate</span>
+          </div>
+          <img src="https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&q=80&w=700" alt="Potato Early Blight" loading="lazy">
+        </div>
+        <div class="dc-body">
+          <div class="dc-sci">Alternaria solani</div>
+          <h3>Potato Early Blight</h3>
+          <p class="dc-desc">Bullseye-pattern spots with concentric rings on lower leaves, reducing tuber size. AI texture analysis separates this from Late Blight for precise treatment.</p>
+          <div class="tag-lbl"><i class="fas fa-exclamation-circle" style="color:var(--fu)"></i>&nbsp; Key Symptoms</div>
+          <div class="tags">
+            <span class="tag fu">Bullseye spots</span>
+            <span class="tag fu">Yellow halo ring</span>
+            <span class="tag fu">Lower leaf first</span>
+          </div>
+          <div class="dc-specs">
+            <div class="sp"><span class="sp-l">AI Accuracy</span><span class="sp-v">94.6%</span></div>
+            <div class="sp"><span class="sp-l">Crop</span><span class="sp-v">Potato</span></div>
+            <div class="sp"><span class="sp-l">Risk</span><span class="sp-v" style="color:#d97706">Moderate</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 · Healthy Baseline — healthy -->
+    <div class="dc-wrap reveal d3" data-type="he">
+      <div class="dc he">
+        <div class="dc-img">
+          <div class="dc-badges">
+            <div class="dc-type"><span class="tdot he"></span> Healthy</div>
+            <span class="dc-risk r-lo">No Disease</span>
+          </div>
+          <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&q=80&w=700&fm=jpg" alt="Healthy Crop Leaf" loading="lazy" crossorigin="anonymous">
+        </div>
+        <div class="dc-body">
+          <div class="dc-sci">Optimal Growth — AI Baseline Reference</div>
+          <h3>Healthy Crop Leaf</h3>
+          <p class="dc-desc">Disease-free state with uniform deep green colouration, no lesions or spots. Benchmark calibration class for all AI detection comparisons across 38+ diseases.</p>
+          <div class="tag-lbl"><i class="fas fa-check-circle" style="color:var(--he)"></i>&nbsp; Healthy Indicators</div>
+          <div class="tags">
+            <span class="tag he">Uniform green colour</span>
+            <span class="tag he">No spots or lesions</span>
+            <span class="tag he">Vigorous structure</span>
+          </div>
+          <div class="dc-specs">
+            <div class="sp"><span class="sp-l">AI Accuracy</span><span class="sp-v">99.2%</span></div>
+            <div class="sp"><span class="sp-l">Crop</span><span class="sp-v">Multi-Crop</span></div>
+            <div class="sp"><span class="sp-l">Status</span><span class="sp-v" style="color:var(--he-dk)">Optimal</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /dis-grid -->
+
+  <div class="note-box reveal">
+    <i class="fas fa-info-circle"></i>
+    <span><strong>Note:</strong> Cards shown are a curated selection from our 38+ disease training dataset. For unrecognised symptoms or severe outbreaks, consult a qualified agricultural extension officer at your nearest UAF campus.</span>
+  </div>
+</section>
+
+
+<!-- ═══ PREVENTION ═══ -->
+<section class="sec-w">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">Best Practices</span>
+    <h2 class="section-title">Disease <span class="accent">Prevention</span> Tips</h2>
+    <span class="section-title-line"></span>
+    <p class="sec-desc">Prevention is always more effective than treatment. These proven, field-tested practices protect your crops before problems start.</p>
+  </div>
+  <div class="prev-grid">
+    <div class="pv reveal d1">
+      <div class="pv-ico"><i class="fas fa-eye"></i></div>
+      <div>
+        <h4>Regular Monitoring</h4>
+        <p>Inspect crops every week for early-stage symptoms. Use CropAI even when plants appear healthy — silent infections are caught before they spread field-wide.</p>
+      </div>
+    </div>
+    <div class="pv reveal d2">
+      <div class="pv-ico"><i class="fas fa-tint"></i></div>
+      <div>
+        <h4>Proper Irrigation</h4>
+        <p>Avoid overhead watering. Drip irrigation keeps leaf surfaces dry, drastically reducing the humidity fungal pathogens need to germinate and spread.</p>
+      </div>
+    </div>
+    <div class="pv reveal d3">
+      <div class="pv-ico"><i class="fas fa-cut"></i></div>
+      <div>
+        <h4>Sanitize Tools</h4>
+        <p>Disinfect all pruning and harvesting tools between each plant using diluted bleach or 70% isopropyl alcohol to eliminate viral cross-contamination.</p>
+      </div>
+    </div>
+    <div class="pv reveal d4">
+      <div class="pv-ico"><i class="fas fa-recycle"></i></div>
+      <div>
+        <h4>Crop Rotation</h4>
+        <p>Rotate to unrelated crop families every season to break soil-borne disease cycles. Never replant the same family in the same bed two consecutive years.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ FAQ ═══ -->
+<section class="sec-w" style="padding-top:0">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">Common Questions</span>
+    <h2 class="section-title">Disease Library <span class="accent">FAQs</span></h2>
+    <span class="section-title-line"></span>
+    <p class="sec-desc">Everything you need to know about using the disease library and getting the most accurate diagnosis from CropAI.</p>
+  </div>
+  <div class="faq-wrap">
+    <div class="faq-item reveal d1">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>How do I use the filter buttons to find a disease?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">Click any category button in the sticky filter bar — Fungal (blue), Viral (rose), Bacterial (purple), Deficiency (amber), or Healthy (green). The grid instantly shows only cards from that category. Click "All" to reset. You can switch categories anytime without reloading the page.</div></div>
+    </div>
+    <div class="faq-item reveal d2">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>Which diseases does CropAI detect for Pakistani farmers?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">CropAI detects 38+ diseases across Tomato, Potato, Wheat, Maize, Apple, Grape, and more — including Pakistan-specific threats like Wheat Stripe Rust and Nitrogen Deficiency common in Punjab soils. The dataset covers PlantVillage classes with focus on crops grown in the Sargodha and Faisalabad regions.</div></div>
+    </div>
+    <div class="faq-item reveal d3">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>What do the risk badges (High / Moderate / No Disease) mean?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">High Risk means the disease spreads rapidly and can cause catastrophic yield loss — act within 24–48 hours. Moderate Risk progresses more slowly and can be managed with timely treatment. No Disease (green) confirms the leaf is healthy and no intervention is needed.</div></div>
+    </div>
+    <div class="faq-item reveal d4">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>My crop symptom isn't shown in the library. What should I do?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">The library shows a curated selection. First, upload a clear leaf photo to CropAI — it covers all 38+ classes. If confidence is low (&lt;70%), contact your nearest UAF campus agricultural extension officer or use the SOS Alert channel for expert field consultation.</div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ CTA ═══ -->
+<div class="cta-wrap">
+  <div class="cta-inner reveal">
+    <h2>Spotted Symptoms on Your Crop?</h2>
+    <p>Don't wait for the disease to spread. Upload a leaf photo right now and get a full AI-powered diagnosis in seconds. Early detection saves entire harvests.</p>
+    <div class="cta-btns">
+      <a href="{% url 'home' %}#diagnostic-lab" class="btn-cta-w"><i class="fas fa-upload"></i> Upload Leaf Image Now</a>
+      <a href="{% url 'about' %}" class="btn-cta-o"><i class="fas fa-info-circle"></i> Learn About CropAI</a>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ── Scroll Reveal ── */
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold:.08, rootMargin:'0px 0px -30px 0px' });
+revealEls.forEach(el => obs.observe(el));
+
+/* ── Universal Card Animation ── */
+function animateCards(selector, animClass, delayStep){
+  const items = document.querySelectorAll(selector);
+  const cardObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        const el = entry.target;
+        const siblings = Array.from(el.parentElement.querySelectorAll(selector));
+        const idx = siblings.indexOf(el);
+        el.style.animationDelay = (idx * delayStep) + 's';
+        el.classList.add(animClass);
+        cardObs.unobserve(el);
+      }
+    });
+  }, {threshold:.1, rootMargin:'0px 0px -20px 0px'});
+  items.forEach(el => cardObs.observe(el));
+}
+animateCards('.mstat','anim-ready',.08);
+animateCards('.gc','anim-ready',.1);
+animateCards('.pv','anim-ready',.09);
+animateCards('.faq-item','anim-ready',.07);
+
+/* ── Ripple ── */
+const rippleColors = [
+  'rgba(14,165,233,.3)','rgba(16,185,129,.3)','rgba(245,158,11,.3)',
+  'rgba(139,92,246,.3)','rgba(244,63,94,.3)','rgba(20,184,166,.3)'
+];
+document.querySelectorAll('.dc,.pv,.gc,.mstat,.faq-item').forEach(card => {
+  card.style.overflow = 'hidden';
+  card.addEventListener('click', function(e){
+    const r = document.createElement('span');
+    r.classList.add('ripple-circle');
+    const rect = card.getBoundingClientRect();
+    r.style.left = (e.clientX - rect.left) + 'px';
+    r.style.top  = (e.clientY - rect.top)  + 'px';
+    r.style.background = rippleColors[Math.floor(Math.random()*rippleColors.length)];
+    card.appendChild(r);
+    setTimeout(() => r.remove(), 700);
+  });
+});
+
+/* ── 3D Tilt on disease cards ── */
+document.querySelectorAll('.dc').forEach(card => {
+  card.addEventListener('mousemove', function(e){
+    const rect = card.getBoundingClientRect();
+    const dx = (e.clientX - rect.left - rect.width/2)  / (rect.width/2);
+    const dy = (e.clientY - rect.top  - rect.height/2) / (rect.height/2);
+    card.style.transform = `translateY(-10px) scale(1.015) rotateX(${-dy*5}deg) rotateY(${dx*5}deg)`;
+  });
+  card.addEventListener('mouseleave', function(){
+    card.style.transform = '';
+    card.style.transition = 'transform .5s cubic-bezier(.175,.885,.32,1.275), box-shadow .4s, border-color .3s';
+  });
+  card.addEventListener('mouseenter', function(){
+    card.style.transition = 'transform .15s ease, box-shadow .4s, border-color .3s';
+  });
+});
+
+/* ── 3D Tilt on prevention & guide cards ── */
+document.querySelectorAll('.pv,.gc').forEach(card => {
+  card.addEventListener('mousemove', function(e){
+    const rect = card.getBoundingClientRect();
+    const dx = (e.clientX - rect.left - rect.width/2)  / (rect.width/2);
+    const dy = (e.clientY - rect.top  - rect.height/2) / (rect.height/2);
+    card.style.transform = `translateY(-8px) scale(1.01) rotateX(${-dy*3}deg) rotateY(${dx*3}deg)`;
+  });
+  card.addEventListener('mouseleave', function(){
+    card.style.transform = '';
+    card.style.transition = 'transform .5s cubic-bezier(.175,.885,.32,1.275)';
+  });
+  card.addEventListener('mouseenter', function(){
+    card.style.transition = 'transform .15s ease';
+  });
+});
+
+/* ── FAQ Toggle ── */
+function toggleFaq(el){
+  const item = el.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if(!isOpen) item.classList.add('open');
+}
+
+/* ── Filter with smooth stagger ── */
+function filterDis(type, btn){
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  let i = 0;
+  document.querySelectorAll('.dc-wrap').forEach(w => {
+    const show = type === 'all' || w.dataset.type === type;
+    if(show){
+      w.style.display = 'flex';
+      const card = w.querySelector('.dc');
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(22px) scale(.96)';
+      card.style.transition = 'none';
+      setTimeout(() => {
+        card.style.transition = 'opacity .42s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.22,1,.36,1)';
+        card.style.opacity = '1';
+        card.style.transform = 'none';
+      }, 30 + i * 70);
+      i++;
+    } else {
+      const card = w.querySelector('.dc');
+      card.style.transition = 'opacity .2s ease, transform .2s ease';
+      card.style.opacity = '0';
+      card.style.transform = 'scale(.95)';
+      setTimeout(() => { w.style.display = 'none'; }, 220);
+    }
+  });
+}
+
+/* ── Fallback image handler for healthy card ── */
+document.querySelectorAll('.dc-img img').forEach(img => {
+  img.addEventListener('error', function(){
+    this.style.objectFit = 'cover';
+    this.style.background = '#d1fae5';
+    this.src = 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&q=80&w=700';
+  });
+});
+</script>
+{% endblock %}

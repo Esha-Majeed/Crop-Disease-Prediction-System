@@ -1,0 +1,202 @@
+{% extends 'prediction/base.html' %}
+
+{% block title %}Create Account | CropAI Ecosystem{% endblock %}
+
+{% block extra_css %}
+    main {
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                    url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&q=80&w=1920');
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        min-height: 100vh;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        margin: 0;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+    }
+
+    .auth-container {
+        width: 100%;
+        max-width: 440px;
+        padding: 20px;
+        z-index: 10;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .auth-card {
+        background: rgba(255, 255, 255, 0.15); /* Frosted Crystal Glass */
+        backdrop-filter: blur(25px) saturate(180%);
+        -webkit-backdrop-filter: blur(25px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 28px;
+        padding: 1.8rem 3.2rem 2.2rem;
+        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.4);
+        color: white;
+        text-align: center;
+        width: 100%;
+        animation: cardEntrance 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes cardEntrance {
+        from { opacity: 0; transform: rotateX(-10deg) translateY(50px); }
+        to { opacity: 1; transform: rotateX(0) translateY(0); }
+    }
+
+    .auth-header i {
+        font-size: 3.5rem;
+        color: var(--primary-light);
+        margin-bottom: 1.5rem;
+        filter: drop-shadow(0 0 15px rgba(82, 183, 136, 0.5));
+    }
+
+    .auth-header h2 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+        letter-spacing: -0.5px;
+    }
+
+    .auth-header p {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 0.8rem;
+    }
+
+    .form-group {
+        position: relative;
+        margin-bottom: 0.6rem;
+        text-align: left;
+    }
+
+    .form-group label {
+        display: none;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 20px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        color: white;
+        font-family: 'Poppins', sans-serif;
+        font-size: 0.9rem;
+        transition: 0.3s all ease;
+    }
+
+    .form-group input:focus {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: var(--primary-light);
+        outline: none;
+        box-shadow: 0 0 20px rgba(82, 183, 136, 0.2);
+    }
+
+    .btn-auth {
+        width: 100%;
+        padding: 12px;
+        background: var(--primary-light);
+        color: var(--primary-dark);
+        border: none;
+        border-radius: 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.3s all ease;
+        margin-top: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-auth:hover {
+        background: #fff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .auth-footer {
+        margin-top: 1rem;
+        font-size: 0.85rem;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .auth-footer a {
+        color: var(--primary-light);
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s all ease;
+    }
+
+    .auth-footer a:hover {
+        text-decoration: underline;
+        color: #fff;
+    }
+
+    .helptext {
+        display: none;
+    }
+
+    .errorlist {
+        list-style: none;
+        color: #ff9f9f;
+        font-size: 0.7rem;
+        margin-top: 2px;
+        padding-left: 10px;
+    }
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header" style="margin-bottom: 0.8rem;">
+            <h2 style="margin-bottom: 0.1rem;">Create Account</h2>
+            <p>Join our platform and start managing your crops</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn-auth">Sign Up Now</button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account? <a href="{% url 'login' %}">Sign In</a>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('.form-group input').forEach(input => {
+        const label = input.closest('.form-group').querySelector('label');
+        if (label && !input.placeholder) {
+            // Use textContent instead of innerText because the label is display:none
+            // and innerText returns empty for hidden elements.
+            // Also remove the trailing colon from Django labels.
+            let text = label.textContent.replace(':', '').trim();
+            input.placeholder = text;
+        }
+    });
+</script>
+{% endblock %}
+{% block footer %}{% endblock %}

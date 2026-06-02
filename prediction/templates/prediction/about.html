@@ -1,0 +1,701 @@
+{% extends 'prediction/base.html' %}
+{% block title %}About — CropAI Disease Prediction System{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --green:#10b981;--green-dark:#064e3b;--green-mid:#065f46;
+  --green-light:#34d399;--accent:#38EF7D;--accent2:#00C9A7;
+  --bg:#f0fdf7;--white:#ffffff;--muted:#6b7280;--border:#e5e7eb;
+  --r-sm:8px;--r-md:14px;--r-lg:22px;--r-xl:32px;
+  --font:'Poppins',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:#1a1a1a;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4,h5,h6,p,a,div,button,span{font-family:var(--font)!important}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+p{text-align:justify}
+
+/* ══ KEYFRAMES ══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes kenBurns{0%{transform:scale(1)}50%{transform:scale(1.05) translate(-.8%,-.4%)}100%{transform:scale(1)}}
+@keyframes gradientSpin{100%{transform:rotate(360deg)}}
+@keyframes countUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ SCROLL REVEAL ══ */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .55s ease,transform .55s ease}
+.reveal.from-left{transform:translateX(-40px)}.reveal.from-right{transform:translateX(40px)}
+.reveal.visible{opacity:1;transform:none}
+.reveal.d1{transition-delay:.05s}.reveal.d2{transition-delay:.12s}.reveal.d3{transition-delay:.19s}
+.reveal.d4{transition-delay:.26s}.reveal.d5{transition-delay:.33s}.reveal.d6{transition-delay:.4s}
+
+/* ══ HERO ══ */
+.page-hero{position:relative;min-height:42vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:110px 6% 52px;overflow:hidden}
+.page-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;animation:kenBurns 18s ease-in-out infinite}
+.page-hero-overlay{position:absolute;inset:0;background:linear-gradient(155deg,rgba(2,10,6,.91) 0%,rgba(3,32,22,.85) 50%,rgba(6,55,40,.82) 100%)}
+.page-hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(56,239,125,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,239,125,.05) 1px,transparent 1px);background-size:52px 52px}
+.h-orb{position:absolute;border-radius:50%;filter:blur(72px);pointer-events:none}
+.h-orb1{width:320px;height:320px;background:rgba(16,185,129,.13);top:-60px;left:-60px}
+.h-orb2{width:200px;height:200px;background:rgba(56,239,125,.08);bottom:40px;right:-30px}
+.page-hero-inner{position:relative;z-index:2;max-width:700px;margin:0 auto}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(56,239,125,.12);border:1px solid rgba(56,239,125,.32);color:var(--accent);font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:1rem;animation:fadeUp .7s ease both}
+.hero-pill::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite;flex-shrink:0}
+.page-hero h1{font-size:clamp(1.8rem,4vw,2.8rem);font-weight:900;color:#fff;line-height:1.15;letter-spacing:-1px;margin-bottom:.8rem;animation:fadeUp 1s ease .18s both;text-shadow:0 4px 28px rgba(0,0,0,.45)}
+.page-hero h1 em{font-style:normal;color:var(--accent)}
+.page-hero p.hero-sub{font-size:.9rem;color:rgba(255,255,255,.72);line-height:1.7;max-width:520px;margin:0 auto 1.6rem;animation:fadeUp 1s ease .38s both;text-align:center}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s ease .58s both}
+.btn-g{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--green-dark);font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.6rem 1.4rem;border-radius:50px;border:2px solid var(--accent);transition:transform .3s,box-shadow .3s}
+.btn-g:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 14px 30px rgba(56,239,125,.45)}
+.btn-o{display:inline-flex;align-items:center;gap:7px;background:transparent;color:#fff;font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.6rem 1.4rem;border-radius:50px;border:2px solid rgba(255,255,255,.35);transition:transform .3s,background .3s}
+.btn-o:hover{transform:translateY(-4px) scale(1.04);background:rgba(255,255,255,.1)}
+
+/* ══ SECTION HELPERS — compact ══ */
+.sec{padding:2rem 6%;background:var(--bg)}
+.sec-w{padding:2rem 6%;background:#fff}
+.sec-dark{padding:2rem 6%;background:var(--green-dark);position:relative;overflow:hidden}
+.sec-dark::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(56,239,125,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(56,239,125,.04) 1px,transparent 1px);background-size:48px 48px}
+.sec-bg-img{padding:2rem 6%;position:relative;overflow:hidden}
+.sec-bg-img .bg-layer{position:absolute;inset:0;background-size:cover;background-position:center}
+.sec-bg-img .bg-overlay{position:absolute;inset:0;background:rgba(240,253,247,.95)}
+.sec-bg-img .sec-content{position:relative;z-index:1}
+.sec-hd{text-align:center;margin-bottom:1.4rem;max-width:780px;margin-left:auto;margin-right:auto}
+.sec-tag{display:inline-block;background:#dcfce7;color:var(--green-mid);font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 14px;border-radius:50px;margin-bottom:.5rem}
+.sec-desc{font-size:.84rem;color:#4b5563;line-height:1.7;text-align:center;font-weight:500;max-width:600px;margin:0 auto}
+.sec-dark .sec-tag{background:rgba(56,239,125,.15);color:var(--accent)}
+.sec-dark .sec-desc{color:rgba(255,255,255,.78)!important}
+
+/* ══ HEADING SYSTEM ══ */
+.section-title{font-size:clamp(1.45rem,2.8vw,2rem)!important;font-weight:900!important;color:var(--green-dark)!important;letter-spacing:-.4px;line-height:1.2;margin:.3rem 0 .4rem;text-align:center}
+.section-title span.accent{color:var(--green)!important}
+.section-title-line{display:block;width:46px;height:3px;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:3px;margin:.35rem auto .7rem}
+.sec-dark .section-title{color:#fff!important}
+.sec-dark .section-title span.accent{color:var(--accent)!important}
+
+/* ══ ICON BOXES ══ */
+.ico-box{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;transition:transform .4s}
+.ico-green{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#059669!important}
+.ico-blue{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1d4ed8!important}
+.ico-amber{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#d97706!important}
+.ico-rose{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#dc2626!important}
+.ico-purple{background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#7c3aed!important}
+.ico-sky{background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0284c7!important}
+.ico-pink{background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#db2777!important}
+.ico-teal{background:linear-gradient(135deg,#ccfbf1,#99f6e4);color:#0f766e!important}
+
+/* ══ LR LAYOUT ══ */
+.lr{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center;max-width:1140px;margin:0 auto}
+.lr-img{width:100%;height:260px;object-fit:cover;border-radius:var(--r-xl);box-shadow:0 20px 48px rgba(0,0,0,.13);transition:transform .5s}
+.lr-img-wrap{position:relative}
+.img-badge{position:absolute;bottom:14px;left:14px;background:rgba(3,15,10,.88);backdrop-filter:blur(14px);color:#fff;padding:7px 12px;border-radius:var(--r-md);font-size:.7rem;border:1px solid rgba(56,239,125,.22);display:flex;align-items:center;gap:7px}
+.img-badge i{color:var(--accent)}
+.lr-text-body{font-size:.85rem;color:#374151;line-height:1.72;margin-bottom:.55rem}
+
+/* ══ PROJECT HEADING ══ */
+.proj-title{font-size:clamp(1.55rem,2.8vw,2.1rem)!important;font-weight:900!important;color:var(--green-dark)!important;letter-spacing:-.4px;line-height:1.15;margin:.3rem 0 .8rem}
+.proj-title em{font-style:normal;color:var(--green)!important}
+
+/* ══ META BOXES ══ */
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:1rem}
+.meta-box{background:#f0fdf4;border-radius:var(--r-md);padding:.7rem .9rem;border:1px solid #d1fae5;transition:all .3s}
+.meta-box:hover{border-color:#6ee7b7;background:#ecfdf5;transform:translateY(-2px)}
+.meta-lbl{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--green);margin-bottom:2px}
+.meta-val{font-size:.86rem;font-weight:700;color:var(--green-dark)}
+.meta-sub{font-size:.72rem;color:var(--muted)}
+
+/* ══ MINI STATS ══ */
+.mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:860px;margin:.8rem auto 0}
+.mstat{padding:.9rem .7rem;text-align:center;border-radius:16px;border:1.5px solid transparent;box-shadow:0 5px 20px rgba(0,0,0,.07);transition:all .4s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden;opacity:0;animation:countUp .6s ease forwards}
+.mstat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.mstat:nth-child(1){background:linear-gradient(145deg,#bae6fd,#e0f2fe);border-color:#7dd3fc;animation-delay:.1s}
+.mstat:nth-child(1)::before{background:linear-gradient(90deg,#0ea5e9,#38bdf8)}
+.mstat:nth-child(1) .mstat-num{color:#0369a1}.mstat:nth-child(1) .mstat-lbl{color:#075985}
+.mstat:nth-child(2){background:linear-gradient(145deg,#a7f3d0,#d1fae5);border-color:#6ee7b7;animation-delay:.2s}
+.mstat:nth-child(2)::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.mstat:nth-child(2) .mstat-num{color:#065f46}.mstat:nth-child(2) .mstat-lbl{color:#047857}
+.mstat:nth-child(3){background:linear-gradient(145deg,#fde68a,#fef3c7);border-color:#fbbf24;animation-delay:.3s}
+.mstat:nth-child(3)::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.mstat:nth-child(3) .mstat-num{color:#92400e}.mstat:nth-child(3) .mstat-lbl{color:#b45309}
+.mstat:nth-child(4){background:linear-gradient(145deg,#ddd6fe,#ede9fe);border-color:#a78bfa;animation-delay:.4s}
+.mstat:nth-child(4)::before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.mstat:nth-child(4) .mstat-num{color:#4c1d95}.mstat:nth-child(4) .mstat-lbl{color:#6d28d9}
+.mstat:hover{transform:translateY(-7px) scale(1.03);box-shadow:0 16px 36px rgba(0,0,0,.13)}
+.mstat-emoji{font-size:1.2rem;margin-bottom:4px;display:block}
+.mstat-num{font-size:1.7rem;font-weight:900;line-height:1;margin-bottom:3px}
+.mstat-lbl{font-size:.69rem;font-weight:700;letter-spacing:.3px}
+
+/* ══ MISSION CARDS ══ */
+.mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:1060px;margin:0 auto}
+.mission-card{background:#fff;border-radius:var(--r-lg);padding:1.2rem 1.1rem;border:1px solid var(--border);box-shadow:0 3px 14px rgba(0,0,0,.04);position:relative;overflow:hidden;transition:transform .4s cubic-bezier(.175,.885,.32,1.275),box-shadow .4s;z-index:1}
+.mission-card::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent 0%,transparent 80%,#38EF7D 90%,#0ea5e9 100%);animation:gradientSpin 4s linear infinite;opacity:0;transition:opacity .4s;z-index:-2}
+.mission-card::after{content:'';position:absolute;inset:2px;background:#fff;border-radius:calc(var(--r-lg) - 2px);z-index:-1}
+.mission-card:hover{transform:translateY(-7px);box-shadow:0 20px 42px rgba(16,185,129,.17)}.mission-card:hover::before{opacity:1}
+.mission-card h4{font-size:.95rem!important;font-weight:800!important;color:var(--green-dark)!important;margin-bottom:.4rem}
+.mission-card p{font-size:.82rem!important;color:#374151!important;line-height:1.65;text-align:justify;margin:0}
+
+/* ══ OBJECTIVE CARDS ══ */
+.obj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem;max-width:1060px;margin:0 auto}
+.obj-card{display:flex;gap:.9rem;align-items:flex-start;background:#fff;border-radius:var(--r-lg);padding:1rem 1.1rem;border:1px solid var(--border);box-shadow:0 3px 14px rgba(0,0,0,.04);transition:all .4s cubic-bezier(.175,.885,.32,1.275)}
+.obj-card:hover{transform:translateY(-4px) translateX(3px);border-color:#a7f3d0;box-shadow:0 16px 34px rgba(16,185,129,.13)}
+.obj-num{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:900;color:#fff;box-shadow:0 5px 14px rgba(0,0,0,.14)}
+.obj-card h5{font-size:.88rem!important;font-weight:800!important;color:var(--green-dark)!important;margin-bottom:.18rem}
+.obj-card p{font-size:.8rem!important;color:#374151!important;line-height:1.65;text-align:justify;margin:0}
+
+/* ══ PROBLEM POINTS ══ */
+.pp{display:flex;align-items:flex-start;gap:10px;padding:.7rem .9rem;background:#f8fffe;border-radius:var(--r-md);border-left:4px solid var(--green);margin-bottom:.6rem;transition:all .35s ease}
+.pp:hover{background:#dcfce7;transform:translateX(6px);box-shadow:0 5px 16px rgba(16,185,129,.12)}
+.pp h5{font-size:.83rem!important;font-weight:700!important;color:var(--green-dark)!important;margin-bottom:1px}
+.pp p{font-size:.77rem;color:var(--muted);margin:0;line-height:1.65;text-align:justify}
+
+/* ══ AI STEP CARDS ══ */
+.scope-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:1060px;margin:0 auto}
+.scope-card{border-radius:var(--r-lg);padding:1.3rem 1.1rem;border:1.5px solid rgba(255,255,255,.15);transition:transform .4s cubic-bezier(.175,.885,.32,1.275),box-shadow .4s;position:relative;overflow:hidden;text-align:center}
+.scope-card:hover{transform:translateY(-9px) scale(1.02);box-shadow:0 24px 50px rgba(0,0,0,.26)}
+.scope-card::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.09) 0%,transparent 60%);pointer-events:none}
+.scope-ico-wrap{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;font-size:1.3rem;transition:transform .4s}
+.scope-card:hover .scope-ico-wrap{transform:scale(1.14) rotate(-6deg)}
+.scope-card h4{font-size:.9rem!important;font-weight:700!important;color:#fff!important;margin-bottom:.35rem}
+.scope-card p{font-size:.79rem;color:rgba(255,255,255,.78);line-height:1.65;text-align:justify}
+
+/* ══ TECH CARDS ══ */
+.tech-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;max-width:1020px;margin:0 auto}
+.tech-card{background:#fff;border-radius:var(--r-md);padding:1rem;display:flex;align-items:center;gap:11px;border:1px solid var(--border);box-shadow:0 3px 10px rgba(0,0,0,.04);transition:all .35s cubic-bezier(.175,.885,.32,1.275)}
+.tech-card:hover{transform:translateY(-4px) scale(1.02);border-color:#a7f3d0;box-shadow:0 12px 26px rgba(16,185,129,.12)}
+.tech-ico{width:42px;height:42px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;transition:transform .35s}
+.tech-card:hover .tech-ico{transform:scale(1.14) rotate(7deg)}
+.tech-card h4{font-size:.83rem!important;font-weight:700!important;color:var(--green-dark)!important;margin-bottom:1px}
+.tech-card p{font-size:.71rem;color:var(--muted);line-height:1.65;text-align:justify}
+
+/* ══ TIMELINE ══ */
+.timeline{max-width:740px;margin:0 auto;position:relative;padding-left:2.2rem}
+.timeline::before{content:'';position:absolute;left:14px;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--accent),var(--green),var(--green-dark));border-radius:3px}
+.tl-item{position:relative;margin-bottom:1.4rem;padding-left:1.5rem}
+.tl-dot{position:absolute;left:-2.4rem;top:4px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px var(--green);z-index:2}
+.tl-date{font-size:.66rem;font-weight:700;color:var(--green);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px}
+.tl-item h5{font-size:.9rem!important;font-weight:800!important;color:var(--green-dark)!important;margin-bottom:.25rem}
+.tl-item p{font-size:.81rem;color:#4b5563;line-height:1.65;margin:0}
+
+/* ══ FUTURE CARDS ══ */
+.future-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;max-width:960px;margin:0 auto}
+.future-card{background:#fff;border-radius:var(--r-lg);padding:1.2rem;display:flex;gap:.9rem;align-items:flex-start;border:1.5px solid #a7f3d0;box-shadow:0 3px 16px rgba(16,185,129,.09);transition:all .4s cubic-bezier(.175,.885,.32,1.275)}
+.future-card:hover{transform:translateY(-4px);box-shadow:0 16px 38px rgba(16,185,129,.17)}
+.future-card:hover .ico-box{transform:scale(1.12) rotate(-5deg)}
+.future-card h5{font-size:.88rem!important;font-weight:800!important;color:var(--green-dark)!important;margin-bottom:.25rem}
+.future-card p{font-size:.79rem;color:#374151;line-height:1.65;text-align:justify;margin:0}
+
+/* ══ SOL BOX ══ */
+.sol{padding:.8rem 1.1rem;background:linear-gradient(135deg,#dcfce7,#ecfdf5);border-radius:var(--r-md);border-left:4px solid var(--green);font-size:.85rem;font-weight:600;color:var(--green-dark);line-height:1.55;margin-top:.9rem}
+
+/* ══ CTA — Light theme, dark prominent text ══ */
+.cta-wrap{padding:1.8rem 6%;background:var(--bg)}
+.cta-inner{
+  max-width:1060px;margin:0 auto;
+  background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);
+  border-radius:var(--r-xl);padding:2.4rem 2rem;text-align:center;
+  position:relative;overflow:hidden;
+  border:2px solid #6ee7b7;
+  box-shadow:0 16px 48px rgba(16,185,129,.18);
+}
+.cta-inner::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(16,185,129,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(16,185,129,.06) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+/* ✅ CTA heading — dark green, bold, prominent */
+.cta-inner h2{
+  font-size:clamp(1.4rem,2.8vw,2rem)!important;
+  font-weight:900!important;
+  color:var(--green-dark)!important;
+  margin-bottom:.6rem;position:relative;z-index:1;text-align:center;
+  text-shadow:none;
+}
+/* ✅ CTA accent word */
+.cta-inner h2 span{color:var(--green-mid)!important}
+/* ✅ CTA body text — dark, readable */
+.cta-inner p{
+  font-size:.88rem;
+  color:#065f46!important;
+  max-width:480px;margin:0 auto 1.4rem;
+  line-height:1.7;position:relative;z-index:1;text-align:center;
+  font-weight:500;
+}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+/* Primary button — prominent accent */
+.btn-cta-w{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--green-dark);font-weight:800;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.65rem 1.6rem;border-radius:50px;border:2px solid var(--accent);transition:transform .3s,box-shadow .3s}
+.btn-cta-w:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 12px 28px rgba(56,239,125,.45)}
+/* Secondary button — outlined green-dark */
+.btn-cta-o{display:inline-flex;align-items:center;gap:7px;background:transparent;color:var(--green-dark);font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.65rem 1.6rem;border-radius:50px;border:2px solid var(--green-dark);transition:transform .3s,background .3s}
+.btn-cta-o:hover{transform:translateY(-4px) scale(1.04);background:rgba(6,78,59,.08)}
+
+
+
+/* ══ UIVERSE SMIT-PRAJAPATI ANIMATION ══ */
+.sp-card{position:relative;border-radius:12px;overflow:hidden;transition:border-radius .5s ease-in-out,transform .5s ease-in-out,box-shadow .5s ease;cursor:pointer}
+.sp-card:hover{border-radius:0;transform:scale(1.04);box-shadow:0 20px 50px rgba(0,0,0,.14)}
+.sp-border{position:absolute;inset:0;border-width:2px;border-style:solid;border-color:var(--sp-color,#10b981);border-radius:inherit;opacity:0;transform:rotate(10deg);transition:all .5s ease-in-out;pointer-events:none;z-index:10}
+.sp-card:hover .sp-border{inset:12px;opacity:1;transform:rotate(0);border-radius:0}
+.sp-bottom{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);font-size:.53rem;text-transform:uppercase;letter-spacing:5px;padding:0 5px;color:var(--sp-color,#10b981);background:inherit;opacity:0;transition:all .5s ease-in-out;white-space:nowrap;pointer-events:none;z-index:10}
+.sp-card:hover .sp-bottom{letter-spacing:3px;opacity:1}
+.sp-trail{position:absolute;inset:0;pointer-events:none;z-index:9;opacity:0}
+.sp-card:hover .sp-trail{animation:spTrail .9s ease-in-out forwards}
+@keyframes spTrail{
+  0%{background:linear-gradient(90deg,rgba(255,255,255,0) 90%,rgba(255,255,255,.35) 100%);opacity:0}
+  30%{background:linear-gradient(90deg,rgba(255,255,255,0) 70%,rgba(255,255,255,.35) 100%);opacity:1}
+  70%{background:linear-gradient(90deg,rgba(255,255,255,0) 70%,rgba(255,255,255,.35) 100%);opacity:1}
+  95%{background:linear-gradient(90deg,rgba(255,255,255,0) 90%,rgba(255,255,255,.35) 100%);opacity:0}
+}
+.sp-card[data-sp-color="0"]{--sp-color:#10b981;background:linear-gradient(160deg,#d1fae5,#ecfdf5)}
+.sp-card[data-sp-color="1"]{--sp-color:#3b82f6;background:linear-gradient(160deg,#dbeafe,#eff6ff)}
+.sp-card[data-sp-color="2"]{--sp-color:#f59e0b;background:linear-gradient(160deg,#fef3c7,#fffbeb)}
+.sp-card[data-sp-color="3"]{--sp-color:#ef4444;background:linear-gradient(160deg,#fee2e2,#fff5f5)}
+.sp-card[data-sp-color="4"]{--sp-color:#8b5cf6;background:linear-gradient(160deg,#ede9fe,#f5f3ff)}
+.sp-card[data-sp-color="5"]{--sp-color:#0ea5e9;background:linear-gradient(160deg,#e0f2fe,#f0f9ff)}
+.sp-card[data-sp-color="6"]{--sp-color:#db2777;background:linear-gradient(160deg,#fce7f3,#fdf2f8)}
+.sp-card[data-sp-color="7"]{--sp-color:#0f766e;background:linear-gradient(160deg,#ccfbf1,#f0fdfa)}
+.sp-card[data-sp-color="8"]{--sp-color:#ea580c;background:linear-gradient(160deg,#ffedd5,#fff7ed)}
+.sp-card[data-sp-color="9"]{--sp-color:#0891b2;background:linear-gradient(160deg,#cffafe,#ecfeff)}
+.sp-card h4,.sp-card h5{color:var(--green-dark)!important}
+.sp-card p{color:#374151!important}
+.sp-card:hover h4,.sp-card:hover h5{color:var(--sp-color)!important;transition:color .4s}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:1024px){
+  .mission-grid,.tech-grid{grid-template-columns:repeat(2,1fr)}
+  .scope-grid{grid-template-columns:repeat(2,1fr)}
+  .lr{grid-template-columns:1fr}.lr-img{height:220px}
+  .mini-stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .mission-grid,.obj-grid,.future-grid,.tech-grid,.scope-grid{grid-template-columns:1fr}
+  .meta-grid,.mini-stats{grid-template-columns:1fr}
+  .page-hero{padding:96px 5% 44px;min-height:34vh}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══ -->
+<section class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=85&w=1800')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-grid"></div>
+  <div class="h-orb h-orb1"></div><div class="h-orb h-orb2"></div>
+  <div class="page-hero-inner">
+    <div class="hero-pill">About the Project &mdash; Final Year Project, UAF</div>
+    <h1>About <em>CropAI</em> &mdash;<br>Disease Prediction System</h1>
+    <p class="hero-sub">An AI-powered web application built at the University of Agriculture, Faisalabad to deliver instant crop disease diagnosis to every Pakistani farmer.</p>
+    <div class="hero-btns">
+      <a href="#project-intro" class="btn-g"><i class="fas fa-book-open"></i> Read Full Story</a>
+      <a href="{% url 'home' %}#diagnostic-lab" class="btn-o"><i class="fas fa-upload"></i> Try the System</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 1 — PROJECT OVERVIEW ═══ -->
+<section id="project-intro" class="sec-bg-img">
+  <div class="bg-layer" style="background-image:url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&q=80&w=1600');background-attachment:fixed"></div>
+  <div class="bg-overlay"></div>
+  <div class="sec-content">
+    <div class="lr">
+      <div class="lr-img-wrap reveal from-left">
+        <img src="https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&q=80&w=800"
+          alt="University of Agriculture Faisalabad" class="lr-img">
+        <div class="img-badge"><i class="fas fa-university"></i> University of Agriculture, Faisalabad</div>
+      </div>
+      <div class="reveal from-right">
+        <span class="sec-tag">Project Overview</span>
+        <h2 class="proj-title">What Is <em>CropAI</em>?</h2>
+        <span class="section-title-line"></span>
+        <p class="lr-text-body"><strong style="color:var(--green-dark)">CropAI</strong> is an AI-powered web application that automatically detects and classifies crop diseases using deep learning. Farmers upload a leaf photo and receive an accurate diagnosis with a confidence score within minutes — no expert required.</p>
+        <p class="lr-text-body">Developed as a Final Year Project at <strong style="color:var(--green-dark)">UAF, Faisalabad</strong>, this system addresses a critical gap: the lack of fast, affordable, and reliable crop disease diagnostic tools for rural farmers across Pakistan.</p>
+        <div class="meta-grid">
+          <div class="meta-box reveal d1">
+            <div class="meta-lbl"><i class="fas fa-user-graduate"></i> Developer</div>
+            <div class="meta-val">Esha Majeed</div>
+            <div class="meta-sub">Roll No: 2022-AG-8057</div>
+          </div>
+          <div class="meta-box reveal d2">
+            <div class="meta-lbl"><i class="fas fa-chalkboard-teacher"></i> Supervisor</div>
+            <div class="meta-val">Sir Kareem Ullah</div>
+            <div class="meta-sub">Dept. of Computer Science</div>
+          </div>
+          <div class="meta-box reveal d3">
+            <div class="meta-lbl"><i class="fas fa-graduation-cap"></i> Program</div>
+            <div class="meta-val">BS Computer Science</div>
+            <div class="meta-sub">Batch 2022 — UAF</div>
+          </div>
+          <div class="meta-box reveal d4">
+            <div class="meta-lbl"><i class="fas fa-university"></i> Institution</div>
+            <div class="meta-val">UAF, Faisalabad</div>
+            <div class="meta-sub">Punjab, Pakistan</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ MINI STATS ═══ -->
+<!-- <div style="padding:1.6rem 6%;background:var(--bg)">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">System Performance</span>
+    <h2 class="section-title">CropAI at a <span class="accent">Glance</span></h2>
+    <span class="section-title-line"></span>
+  </div>
+  <div class="mini-stats">
+    <div class="mstat"><span class="mstat-emoji">🦠</span><div class="mstat-num">38+</div><div class="mstat-lbl">Diseases Detected</div></div>
+    <div class="mstat"><span class="mstat-emoji">🎯</span><div class="mstat-num">95%+</div><div class="mstat-lbl">Prediction Accuracy</div></div>
+    <div class="mstat"><span class="mstat-emoji">⚡</span><div class="mstat-num">~60s</div><div class="mstat-lbl">Result Time</div></div>
+    <div class="mstat"><span class="mstat-emoji">🌾</span><div class="mstat-num">4+</div><div class="mstat-lbl">Crop Types</div></div>
+  </div>
+</div> -->
+
+
+<!-- ═══ SECTION 2 — MISSION & VISION ═══ -->
+<section class="sec-w">
+  <div class="sec-hd reveal">
+    <span class="sec-tag" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd">Mission &amp; Vision</span>
+    <h2 class="section-title">What <span class="accent">Drives</span> This Project</h2>
+    <span class="section-title-line" style="background:linear-gradient(90deg,#0ea5e9,var(--accent))"></span>
+    <p class="sec-desc">Every decision in CropAI was shaped by one commitment — making advanced AI accessible to farming communities that need it most.</p>
+  </div>
+  <div class="mission-grid">
+    <div class="mission-card reveal d1">
+      <div class="ico-box ico-green" style="margin-bottom:.7rem"><i class="fas fa-bullseye"></i></div>
+      <h4>Our Mission</h4>
+      <p>Bridge the technology gap in Pakistani agriculture with a fast, accurate, and affordable AI-powered crop disease detection system accessible to every farmer regardless of location.</p>
+    </div>
+    <div class="mission-card reveal d2">
+      <div class="ico-box ico-blue" style="margin-bottom:.7rem"><i class="fas fa-binoculars"></i></div>
+      <h4>Our Vision</h4>
+      <p>A future where no Pakistani farmer loses their harvest to an undetected disease — a smart agricultural ecosystem where AI detects threats early and supports national food security.</p>
+    </div>
+    <div class="mission-card reveal d3">
+      <div class="ico-box ico-amber" style="margin-bottom:.7rem"><i class="fas fa-lightbulb"></i></div>
+      <h4>The Problem We Solve</h4>
+      <p>Manual disease detection is slow and unreliable. Specialists are unavailable in rural areas. CropAI delivers expert-level diagnosis within minutes — directly in the farmer’s hands, 24/7.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 3 — OBJECTIVES ═══ -->
+<section class="sec">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">Objectives</span>
+    <h2 class="section-title">What This System Is <span class="accent">Built</span> to Achieve</h2>
+    <span class="section-title-line"></span>
+    <p class="sec-desc">Six specific goals that guided every development decision — each one addressing a real problem faced by Pakistani farmers.</p>
+  </div>
+  <div class="obj-grid">
+    <div class="obj-card reveal d1">
+      <div class="obj-num" style="background:linear-gradient(135deg,#10b981,#064e3b)">1</div>
+      <div>
+        <h5>Automate Disease Detection</h5>
+        <p>CNN model using transfer learning that identifies crop diseases from a single leaf photo — no manual inspection needed.</p>
+      </div>
+    </div>
+    <div class="obj-card reveal d2">
+      <div class="obj-num" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">2</div>
+      <div>
+        <h5>Deliver 95%+ Accuracy</h5>
+        <p>Fine-tuned AI model trained to achieve above 95% prediction accuracy — results farmers can confidently act upon.</p>
+      </div>
+    </div>
+    <div class="obj-card reveal d3">
+      <div class="obj-num" style="background:linear-gradient(135deg,#f59e0b,#92400e)">3</div>
+      <div>
+        <h5>Build an Accessible Web Platform</h5>
+        <p>Secure Django web app accessible on any device with no installation, designed for users with minimal digital experience.</p>
+      </div>
+    </div>
+    <div class="obj-card reveal d4">
+      <div class="obj-num" style="background:linear-gradient(135deg,#8b5cf6,#4c1d95)">4</div>
+      <div>
+        <h5>Show Real-Time Confidence Scores</h5>
+        <p>Display predictions with a confidence percentage so farmers can make data-driven treatment decisions immediately.</p>
+      </div>
+    </div>
+    <div class="obj-card reveal d5">
+      <div class="obj-num" style="background:linear-gradient(135deg,#f43f5e,#9f1239)">5</div>
+      <div>
+        <h5>Cover 38+ Disease Classes</h5>
+        <p>Multi-crop dataset spanning tomato, wheat, potato, and maize — serving the full variety of crops grown across Pakistan.</p>
+      </div>
+    </div>
+    <div class="obj-card reveal d6">
+      <div class="obj-num" style="background:linear-gradient(135deg,#00C9A7,#065f46)">6</div>
+      <div>
+        <h5>Role-Based Access Control</h5>
+        <p>Farmer and Admin roles — farmers upload images and view history, admins manage users and monitor system usage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 4 — BACKGROUND & MOTIVATION ═══ -->
+<section class="sec-bg-img">
+  <div class="bg-layer" style="background-image:url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&q=80&w=1600');background-attachment:fixed"></div>
+  <div class="bg-overlay"></div>
+  <div class="sec-content">
+    <div class="sec-hd reveal" style="margin-bottom:1.4rem">
+      <span class="sec-tag" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5">Background &amp; Motivation</span>
+      <h2 class="section-title">Why This System <span class="accent">Was Needed</span></h2>
+      <span class="section-title-line" style="background:linear-gradient(90deg,#ef4444,var(--green))"></span>
+    </div>
+    <div class="lr" style="align-items:start;gap:2.5rem">
+      <div class="reveal from-left">
+        <p class="lr-text-body">Pakistan is an agrarian country where agriculture forms the national economy's backbone — feeding over 220 million people. Yet crop diseases cause billions in losses every year, often going undetected until it's too late.</p>
+        <div class="sol">
+          <i class="fas fa-check-circle" style="color:var(--green);margin-right:8px"></i>
+          CropAI gives farmers what they always needed: an instant, expert-level crop disease diagnosis — 24/7, on their smartphone.
+        </div>
+        <div style="margin-top:1.1rem">
+          <div class="pp reveal d1">
+            <div class="ico-box ico-rose" style="width:34px;height:34px;font-size:.88rem;border-radius:9px"><i class="fas fa-map-marker-slash"></i></div>
+            <div><h5>No Expert Access in Rural Areas</h5><p>Specialists are in cities — farmers in remote Punjab, Sindh, and KPK have no way to consult quickly when disease strikes.</p></div>
+          </div>
+          <div class="pp reveal d2">
+            <div class="ico-box ico-amber" style="width:34px;height:34px;font-size:.88rem;border-radius:9px"><i class="fas fa-hourglass-half"></i></div>
+            <div><h5>Days Lost to Lab Testing</h5><p>Traditional testing takes days to weeks, during which diseases spread unchecked and destroy harvests.</p></div>
+          </div>
+          <div class="pp reveal d3">
+            <div class="ico-box ico-pink" style="width:34px;height:34px;font-size:.88rem;border-radius:9px"><i class="fas fa-exclamation-triangle"></i></div>
+            <div><h5>Misidentification &amp; Wrong Treatment</h5><p>Similar symptoms lead to wrong pesticide use — wasting money and allowing disease to worsen rapidly.</p></div>
+          </div>
+          <div class="pp reveal d4">
+            <div class="ico-box ico-purple" style="width:34px;height:34px;font-size:.88rem;border-radius:9px"><i class="fas fa-times-circle"></i></div>
+            <div><h5>No Suitable Digital Tool Existed</h5><p>Existing apps were too expensive or not designed for Pakistani crop types and local farming realities.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="lr-img-wrap reveal from-right">
+        <img src="https://images.unsplash.com/photo-1622383563227-04401ab4e5ea?auto=format&fit=crop&q=80&w=800"
+          alt="Diseased crop leaf" class="lr-img" style="height:240px">
+        <div class="img-badge"><i class="fas fa-microscope"></i> Detectable by AI within minutes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 5 — HOW THE AI WORKS ═══ -->
+<section class="sec-dark" style="background:#1a1a1a">
+  <div class="sec-hd reveal">
+    <span class="sec-tag" style="background:#1a1a1a;color:#38EF7D;border:1.5px solid #38EF7D;font-size:.85rem;padding:8px 24px;font-weight:800;letter-spacing:2.5px;box-shadow:0 0 20px rgba(56,239,125,.4)">Behind the Technology</span>
+    <h2 class="section-title" style="font-size:clamp(2.2rem,4.5vw,3.2rem)!important;color:#38EF7D!important;-webkit-text-fill-color:#38EF7D!important;font-weight:900!important;text-shadow:0 0 40px rgba(56,239,125,.6);margin-top:.6rem">How the <span style="color:#10b981!important;-webkit-text-fill-color:#10b981">AI Model</span> Works</h2>
+    <span class="section-title-line" style="background:linear-gradient(90deg,#38EF7D,#10b981);width:72px;height:4px"></span>
+    <p class="sec-desc" style="color:#ffffff!important;font-size:.98rem!important;font-weight:500!important;letter-spacing:.3px">The complete process — from photo upload to result display — in 6 clear steps.</p>
+  </div>
+  <div class="scope-grid">
+    <div class="scope-card reveal d1" style="background:linear-gradient(145deg,#1a5c44,#0d3d2c)">
+      <div class="scope-ico-wrap"><i class="fas fa-cloud-upload-alt" style="color:#38EF7D"></i></div>
+      <h4>1 — Image Upload</h4>
+      <p>Farmer uploads a JPG or PNG leaf photo via drag-and-drop. Django validates format and file size before processing.</p>
+    </div>
+    <div class="scope-card reveal d2" style="background:linear-gradient(145deg,#1a3a5c,#0d2240)">
+      <div class="scope-ico-wrap"><i class="fas fa-sliders-h" style="color:#38bdf8"></i></div>
+      <h4>2 — Preprocessing</h4>
+      <p>OpenCV resizes the image to 224×224 px and normalizes pixel values to match the CNN model's exact input requirements.</p>
+    </div>
+    <div class="scope-card reveal d3" style="background:linear-gradient(145deg,#5c2c1a,#3d1a0d)">
+      <div class="scope-ico-wrap"><i class="fas fa-microchip" style="color:#fb923c"></i></div>
+      <h4>3 — CNN Analysis</h4>
+      <p>The preprocessed image passes through our fine-tuned CNN — pre-trained via Transfer Learning — extracting disease-specific features.</p>
+    </div>
+    <div class="scope-card reveal d4" style="background:linear-gradient(145deg,#3b1a5c,#20103a)">
+      <div class="scope-ico-wrap"><i class="fas fa-sitemap" style="color:#a78bfa"></i></div>
+      <h4>4 — Classification</h4>
+      <p>TensorFlow and Keras compute probability scores across all 38+ disease classes and determine the top prediction.</p>
+    </div>
+    <div class="scope-card reveal d5" style="background:linear-gradient(145deg,#1a5c1a,#0d3a0d)">
+      <div class="scope-ico-wrap"><i class="fas fa-chart-bar" style="color:#4ade80"></i></div>
+      <h4>5 — Result Display</h4>
+      <p>Within minutes — disease name, confidence percentage, and color-coded health status appear on the dashboard.</p>
+    </div>
+    <div class="scope-card reveal d6" style="background:linear-gradient(145deg,#5c1a2e,#3a0d1a)">
+      <div class="scope-ico-wrap"><i class="fas fa-history" style="color:#f472b6"></i></div>
+      <h4>6 — Storage &amp; History</h4>
+      <p>All predictions are securely saved under the farmer's account — enabling full diagnosis history and crop health tracking.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 6 — TECH STACK ═══ -->
+<section class="sec-bg-img">
+  <div class="bg-layer" style="background-image:url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1600');background-attachment:fixed"></div>
+  <div class="bg-overlay"></div>
+  <div class="sec-content">
+    <div class="sec-hd reveal">
+      <span class="sec-tag" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd">Built With</span>
+      <h2 class="section-title">Technology <span class="accent">Stack</span></h2>
+      <span class="section-title-line" style="background:linear-gradient(90deg,#0ea5e9,var(--accent))"></span>
+      <p class="sec-desc">Carefully selected tools for reliability, accuracy, and scalability — following the RAD development model.</p>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-card reveal d1">
+        <div class="tech-ico" style="background:#EFF6FF"><i class="fab fa-python" style="color:#3776AB"></i></div>
+        <div><h4>Python</h4><p>Core language for backend logic, AI model training, and image processing pipeline</p></div>
+      </div>
+      <div class="tech-card reveal d2">
+        <div class="tech-ico" style="background:#F0FDF4"><i class="fas fa-server" style="color:#0C4B33"></i></div>
+        <div><h4>Django</h4><p>Web framework for authentication, file uploads, routing, and results display</p></div>
+      </div>
+      <div class="tech-card reveal d3">
+        <div class="tech-ico" style="background:#FFF7ED"><i class="fas fa-microchip" style="color:#FF6F00"></i></div>
+        <div><h4>TensorFlow</h4><p>Deep learning framework for building, training, and deploying the disease model</p></div>
+      </div>
+      <div class="tech-card reveal d4">
+        <div class="tech-ico" style="background:#FDF2F8"><i class="fas fa-network-wired" style="color:#D81B60"></i></div>
+        <div><h4>Keras</h4><p>High-level API implementing transfer learning for crop disease classification</p></div>
+      </div>
+      <div class="tech-card reveal d5">
+        <div class="tech-ico" style="background:#EFF6FF"><i class="fas fa-camera-retro" style="color:#1565C0"></i></div>
+        <div><h4>OpenCV</h4><p>Image preprocessing — resizing, normalizing, and format conversion before inference</p></div>
+      </div>
+      <div class="tech-card reveal d6">
+        <div class="tech-ico" style="background:#F5F3FF"><i class="fas fa-brain" style="color:#6A1B9A"></i></div>
+        <div><h4>CNN + Transfer Learning</h4><p>Pre-trained Convolutional Neural Network fine-tuned — 95%+ accuracy achieved</p></div>
+      </div>
+      <div class="tech-card reveal d1">
+        <div class="tech-ico" style="background:#EEF2FF"><i class="fas fa-database" style="color:#283593"></i></div>
+        <div><h4>SQLite3</h4><p>Stores user accounts, images, and complete prediction history securely</p></div>
+      </div>
+      <div class="tech-card reveal d2">
+        <div class="tech-ico" style="background:#FFF8E1"><i class="fab fa-html5" style="color:#E34F26"></i></div>
+        <div><h4>HTML5 / CSS3 / JS</h4><p>Responsive frontend with animations and drag-and-drop upload interface</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 7 — TIMELINE ═══ -->
+<section class="sec-w">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">Development Journey</span>
+    <h2 class="section-title">How the Project <span class="accent">Was Built</span></h2>
+    <span class="section-title-line"></span>
+    <p class="sec-desc">Six development phases using the RAD (Rapid Application Development) methodology — iterative, parallel, and efficient.</p>
+  </div>
+  <div class="timeline">
+    <div class="tl-item reveal d1">
+      <div class="tl-dot" style="background:#10b981"></div>
+      <div class="tl-date">Phase 1 — Research &amp; Planning</div>
+      <h5>Problem Identification &amp; Scope Definition</h5>
+      <p>Literature review of existing systems. Identified limitations — high cost, poor UI, no local support. Defined user roles (Farmer, Admin) and project scope using the RAD model.</p>
+    </div>
+    <div class="tl-item reveal d2">
+      <div class="tl-dot" style="background:#0ea5e9"></div>
+      <div class="tl-date">Phase 2 — Dataset Preparation</div>
+      <h5>Collecting &amp; Annotating Disease Images</h5>
+      <p>Curated 38+ disease classes across tomato, wheat, potato, and maize. Data augmentation applied to reduce overfitting and improve generalization.</p>
+    </div>
+    <div class="tl-item reveal d3">
+      <div class="tl-dot" style="background:#f59e0b"></div>
+      <div class="tl-date">Phase 3 — AI Model Development</div>
+      <h5>Training the CNN with Transfer Learning</h5>
+      <p>Pre-trained CNN fine-tuned on the crop disease dataset using TensorFlow and Keras. Hyperparameter tuning achieved 95%+ validation accuracy.</p>
+    </div>
+    <div class="tl-item reveal d4">
+      <div class="tl-dot" style="background:#8b5cf6"></div>
+      <div class="tl-date">Phase 4 — Web Application</div>
+      <h5>Building the Django Backend &amp; Frontend</h5>
+      <p>Secure authentication, role-based access, image upload, and result storage. Responsive frontend with animated components and drag-and-drop upload.</p>
+    </div>
+    <div class="tl-item reveal d5">
+      <div class="tl-dot" style="background:#f43f5e"></div>
+      <div class="tl-date">Phase 5 — Integration &amp; Testing</div>
+      <h5>Connecting AI Model to Web Application</h5>
+      <p>TensorFlow/Keras model integrated with Django via prediction pipeline. Validated accuracy, 3-second response time, and mobile responsiveness.</p>
+    </div>
+    <div class="tl-item reveal d6">
+      <div class="tl-dot" style="background:#10b981"></div>
+      <div class="tl-date">Phase 6 — Final Submission</div>
+      <h5>Completion &amp; Submission at UAF</h5>
+      <p>System packaged with full documentation — SRS, architecture diagrams, and test reports. Demonstrated reliable real-world crop disease detection.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 8 — FUTURE VISION ═══ -->
+<section class="sec">
+  <div class="sec-hd reveal">
+    <span class="sec-tag" style="background:#ede9fe;color:#6d28d9;border:1px solid #c4b5fd">Looking Ahead</span>
+    <h2 class="section-title">Future <span class="accent">Enhancements</span></h2>
+    <span class="section-title-line" style="background:linear-gradient(90deg,#8b5cf6,var(--accent))"></span>
+    <p class="sec-desc">Planned improvements for CropAI v2.0 — expanding reach, coverage, and intelligence.</p>
+  </div>
+  <div class="future-grid">
+    <div class="future-card reveal d1">
+      <div class="ico-box ico-green"><i class="fas fa-mobile-alt"></i></div>
+      <div><h5>Native Mobile Application</h5><p>Dedicated Android and iOS app with camera integration and offline support for weak-internet rural areas of Pakistan.</p></div>
+    </div>
+    <div class="future-card reveal d2">
+      <div class="ico-box ico-sky"><i class="fas fa-prescription-bottle-alt"></i></div>
+      <div><h5>Treatment Recommendations</h5><p>After diagnosis, the system will automatically suggest specific pesticide names, dosage, and application methods.</p></div>
+    </div>
+    <div class="future-card reveal d3">
+      <div class="ico-box ico-amber"><i class="fas fa-language"></i></div>
+      <div><h5>Urdu Language Support</h5><p>Full Urdu interface to make the platform accessible to farmers more comfortable in their native language.</p></div>
+    </div>
+    <div class="future-card reveal d4">
+      <div class="ico-box ico-rose"><i class="fas fa-chart-line"></i></div>
+      <div><h5>Disease Spread Analytics</h5><p>Regional outbreak tracking dashboard — helping authorities issue early warnings and deploy resources before diseases spread.</p></div>
+    </div>
+    <div class="future-card reveal d5">
+      <div class="ico-box ico-purple"><i class="fas fa-cloud-sun-rain"></i></div>
+      <div><h5>Weather &amp; Sensor Integration</h5><p>Real-time weather and IoT soil data to provide predictive disease risk alerts based on environmental conditions.</p></div>
+    </div>
+    <div class="future-card reveal d6">
+      <div class="ico-box ico-teal"><i class="fas fa-seedling"></i></div>
+      <div><h5>Expanded Crop Coverage</h5><p>Extend to sugarcane, rice, cotton, mango, and citrus — covering every major crop grown across Pakistan.</p></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ CTA — Light theme, dark prominent text ═══ -->
+<div class="cta-wrap">
+  <div class="cta-inner reveal">
+    <h2>Ready to <span>Try the System?</span></h2>
+    <p>Put CropAI to the test. Upload a crop leaf image and get an expert-level disease diagnosis in seconds.</p>
+    <div class="cta-btns">
+      <a href="{% url 'home' %}#diagnostic-lab" class="btn-cta-w"><i class="fas fa-upload"></i> Upload a Leaf Image</a>
+      <a href="{% url 'disease' %}" class="btn-cta-o"><i class="fas fa-book-medical"></i> Explore Disease Library</a>
+    </div>
+  </div>
+</div>
+
+
+
+
+<script>
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.1, rootMargin:'0px 0px -40px 0px' });
+revealEls.forEach(el => obs.observe(el));
+
+document.addEventListener('DOMContentLoaded', () => {
+  const cards = document.querySelectorAll(
+    '.mission-card, .obj-card, .tech-card, .future-card, .meta-box, .mstat'
+  );
+  cards.forEach((card, i) => {
+    card.classList.add('sp-card');
+    card.setAttribute('data-sp-color', String(i % 10));
+    card.insertAdjacentHTML('beforeend', `
+      <div class="sp-border"></div>
+      <div class="sp-trail"></div>
+      <div class="sp-bottom">CropAI</div>
+    `);
+    card.style.background = '';
+    card.style.boxShadow = '';
+    card.style.border = '';
+  });
+});
+</script>
+{% endblock %}

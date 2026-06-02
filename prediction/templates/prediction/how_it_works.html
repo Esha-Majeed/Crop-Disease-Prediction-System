@@ -1,0 +1,1329 @@
+{% extends 'prediction/base.html' %}
+{% block title %}How It Works — CropAI Disease Prediction System{% endblock %}
+
+{% block extra_css %}
+<style>
+:root{
+  --green:#10b981;--green-dark:#064e3b;--green-mid:#065f46;
+  --green-light:#34d399;--accent:#38EF7D;--accent2:#00C9A7;
+  --bg:#f0fdf7;--white:#ffffff;--muted:#6b7280;--border:#e5e7eb;
+  --r-sm:8px;--r-md:14px;--r-lg:22px;--r-xl:32px;
+  --font:'Poppins',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:#1a1a1a;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4,h5,h6,p,a,div,button,span{font-family:var(--font)!important}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+p{text-align:justify}
+
+/* ══ KEYFRAMES ══ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes kenBurns{0%{transform:scale(1)}50%{transform:scale(1.05) translate(-.8%,-.4%)}100%{transform:scale(1)}}
+@keyframes gradientSpin{100%{transform:rotate(360deg)}}
+@keyframes countUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.6}70%{transform:scale(1.5);opacity:0}100%{transform:scale(1.5);opacity:0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes scan{0%{top:0}100%{top:100%}}
+@keyframes progressFill{from{width:0}to{width:var(--target-width)}}
+@keyframes spinSlow{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes dash{to{stroke-dashoffset:0}}
+
+/* ══ SCROLL REVEAL ══ */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .55s ease,transform .55s ease}
+.reveal.from-left{transform:translateX(-40px)}.reveal.from-right{transform:translateX(40px)}
+.reveal.visible{opacity:1;transform:none}
+.reveal.d1{transition-delay:.05s}.reveal.d2{transition-delay:.12s}.reveal.d3{transition-delay:.19s}
+.reveal.d4{transition-delay:.26s}.reveal.d5{transition-delay:.33s}.reveal.d6{transition-delay:.4s}
+
+/* ══ HERO ══ */
+.page-hero{position:relative;min-height:46vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:110px 6% 60px;overflow:hidden}
+.page-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;animation:kenBurns 18s ease-in-out infinite}
+.page-hero-overlay{position:absolute;inset:0;background:linear-gradient(155deg,rgba(2,10,6,.92) 0%,rgba(3,32,22,.86) 50%,rgba(6,55,40,.83) 100%)}
+.page-hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(56,239,125,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,239,125,.05) 1px,transparent 1px);background-size:52px 52px}
+.h-orb{position:absolute;border-radius:50%;filter:blur(72px);pointer-events:none}
+.h-orb1{width:320px;height:320px;background:rgba(16,185,129,.13);top:-60px;left:-60px}
+.h-orb2{width:200px;height:200px;background:rgba(56,239,125,.08);bottom:40px;right:-30px}
+.page-hero-inner{position:relative;z-index:2;max-width:720px;margin:0 auto}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(56,239,125,.12);border:1px solid rgba(56,239,125,.32);color:var(--accent);font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:1rem;animation:fadeUp .7s ease both}
+.hero-pill::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite;flex-shrink:0}
+.page-hero h1{font-size:clamp(1.9rem,4vw,2.9rem);font-weight:900;color:#fff;line-height:1.15;letter-spacing:-1px;margin-bottom:.8rem;animation:fadeUp 1s ease .18s both;text-shadow:0 4px 28px rgba(0,0,0,.45)}
+.page-hero h1 em{font-style:normal;color:var(--accent)}
+.page-hero p.hero-sub{font-size:.9rem;color:rgba(255,255,255,.72);line-height:1.7;max-width:540px;margin:0 auto 1.6rem;animation:fadeUp 1s ease .38s both;text-align:center}
+.hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;animation:fadeUp 1s ease .58s both}
+.btn-g{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--green-dark);font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.6rem 1.4rem;border-radius:50px;border:2px solid var(--accent);transition:transform .3s,box-shadow .3s}
+.btn-g:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 14px 30px rgba(56,239,125,.45)}
+.btn-o{display:inline-flex;align-items:center;gap:7px;background:transparent;color:#fff;font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.6rem 1.4rem;border-radius:50px;border:2px solid rgba(255,255,255,.35);transition:transform .3s,background .3s}
+.btn-o:hover{transform:translateY(-4px) scale(1.04);background:rgba(255,255,255,.1)}
+
+/* ══ SECTION HELPERS ══ */
+.sec{padding:2.5rem 6%;background:var(--bg)}
+.sec-w{padding:2.5rem 6%;background:#fff}
+.sec-dark{padding:2.5rem 6%;background:var(--green-dark);position:relative;overflow:hidden}
+.sec-dark::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(56,239,125,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(56,239,125,.04) 1px,transparent 1px);background-size:48px 48px}
+.sec-bg-img{padding:2.5rem 6%;position:relative;overflow:hidden}
+.sec-bg-img .bg-layer{position:absolute;inset:0;background-size:cover;background-position:center}
+.sec-bg-img .bg-overlay{position:absolute;inset:0;background:rgba(240,253,247,.95)}
+.sec-bg-img .sec-content{position:relative;z-index:1}
+.sec-hd{text-align:center;margin-bottom:1.8rem;max-width:780px;margin-left:auto;margin-right:auto}
+.sec-tag{display:inline-block;background:#dcfce7;color:var(--green-mid);font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 14px;border-radius:50px;margin-bottom:.5rem}
+.sec-desc{font-size:.84rem;color:#4b5563;line-height:1.7;text-align:center;font-weight:500;max-width:600px;margin:.4rem auto 0}
+.sec-dark .sec-tag{background:rgba(56,239,125,.15);color:var(--accent)}
+.sec-dark .sec-desc{color:rgba(255,255,255,.78)!important}
+.section-title{font-size:clamp(1.45rem,2.8vw,2rem)!important;font-weight:900!important;color:var(--green-dark)!important;letter-spacing:-.4px;line-height:1.2;margin:.3rem 0 .4rem;text-align:center}
+.section-title span.accent{color:var(--green)!important}
+.section-title-line{display:block;width:46px;height:3px;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:3px;margin:.35rem auto .7rem}
+.sec-dark .section-title{color:#fff!important}
+.sec-dark .section-title span.accent{color:var(--accent)!important}
+
+/* ══ ICO BOXES ══ */
+.ico-box{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;transition:transform .4s}
+.ico-green{background:linear-gradient(135deg,#d1fae5,#a7f3d0);color:#059669!important}
+.ico-blue{background:linear-gradient(135deg,#dbeafe,#bfdbfe);color:#1d4ed8!important}
+.ico-amber{background:linear-gradient(135deg,#fef3c7,#fde68a);color:#d97706!important}
+.ico-rose{background:linear-gradient(135deg,#fee2e2,#fecaca);color:#dc2626!important}
+.ico-purple{background:linear-gradient(135deg,#ede9fe,#ddd6fe);color:#7c3aed!important}
+.ico-sky{background:linear-gradient(135deg,#e0f2fe,#bae6fd);color:#0284c7!important}
+.ico-pink{background:linear-gradient(135deg,#fce7f3,#fbcfe8);color:#db2777!important}
+.ico-teal{background:linear-gradient(135deg,#ccfbf1,#99f6e4);color:#0f766e!important}
+
+/* ══ QUICK STATS ══ */
+.mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:860px;margin:.8rem auto 0}
+.mstat{padding:.9rem .7rem;text-align:center;border-radius:16px;border:1.5px solid transparent;box-shadow:0 5px 20px rgba(0,0,0,.07);transition:all .4s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden;opacity:0;animation:countUp .6s ease forwards}
+.mstat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0}
+.mstat:nth-child(1){background:linear-gradient(145deg,#bae6fd,#e0f2fe);border-color:#7dd3fc;animation-delay:.1s}
+.mstat:nth-child(1)::before{background:linear-gradient(90deg,#0ea5e9,#38bdf8)}
+.mstat:nth-child(1) .mstat-num{color:#0369a1}.mstat:nth-child(1) .mstat-lbl{color:#075985}
+.mstat:nth-child(2){background:linear-gradient(145deg,#a7f3d0,#d1fae5);border-color:#6ee7b7;animation-delay:.2s}
+.mstat:nth-child(2)::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.mstat:nth-child(2) .mstat-num{color:#065f46}.mstat:nth-child(2) .mstat-lbl{color:#047857}
+.mstat:nth-child(3){background:linear-gradient(145deg,#fde68a,#fef3c7);border-color:#fbbf24;animation-delay:.3s}
+.mstat:nth-child(3)::before{background:linear-gradient(90deg,#d97706,#fbbf24)}
+.mstat:nth-child(3) .mstat-num{color:#92400e}.mstat:nth-child(3) .mstat-lbl{color:#b45309}
+.mstat:nth-child(4){background:linear-gradient(145deg,#ddd6fe,#ede9fe);border-color:#a78bfa;animation-delay:.4s}
+.mstat:nth-child(4)::before{background:linear-gradient(90deg,#7c3aed,#a78bfa)}
+.mstat:nth-child(4) .mstat-num{color:#4c1d95}.mstat:nth-child(4) .mstat-lbl{color:#6d28d9}
+.mstat:hover{transform:translateY(-7px) scale(1.03);box-shadow:0 16px 36px rgba(0,0,0,.13)}
+.mstat-emoji{font-size:1.2rem;margin-bottom:4px;display:block}
+.mstat-num{font-size:1.7rem;font-weight:900;line-height:1;margin-bottom:3px}
+.mstat-lbl{font-size:.69rem;font-weight:700;letter-spacing:.3px}
+
+/* ══ BIG PIPELINE STEPS ══ */
+.pipeline{max-width:1100px;margin:0 auto;position:relative}
+.pipeline-line{position:absolute;left:50%;top:0;bottom:0;width:3px;background:linear-gradient(to bottom,var(--accent),var(--green),var(--green-dark));border-radius:3px;transform:translateX(-50%)}
+.pipe-step{display:grid;grid-template-columns:1fr 60px 1fr;gap:0;align-items:center;margin-bottom:2.5rem;position:relative}
+.pipe-step:last-child{margin-bottom:0}
+.pipe-step-left{text-align:right;padding-right:2rem}
+.pipe-step-right{text-align:left;padding-left:2rem}
+.pipe-center{display:flex;flex-direction:column;align-items:center;z-index:2;position:relative}
+.pipe-num{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:900;color:#fff;border:3px solid #fff;box-shadow:0 0 0 4px var(--green),0 8px 24px rgba(0,0,0,.2);position:relative;z-index:2;transition:transform .4s}
+.pipe-num:hover{transform:scale(1.15)}
+.pipe-num::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(56,239,125,.3);animation:pulse-ring 2.5s ease infinite}
+.pipe-card{background:#fff;border-radius:var(--r-lg);padding:1.2rem 1.3rem;border:1.5px solid #d1fae5;box-shadow:0 4px 20px rgba(16,185,129,.09);transition:all .4s cubic-bezier(.175,.885,.32,1.275)}
+.pipe-card:hover{transform:translateY(-5px);border-color:#6ee7b7;box-shadow:0 14px 36px rgba(16,185,129,.17)}
+.pipe-card-dark{background:linear-gradient(145deg,#0d3d2c,#1a5c44);border-color:rgba(56,239,125,.2)}
+.pipe-card-dark h4{color:#fff!important}
+.pipe-card-dark p{color:rgba(255,255,255,.78)!important}
+.pipe-card-dark .pipe-tag{background:rgba(56,239,125,.18)!important;color:var(--accent)!important}
+.pipe-tag{display:inline-block;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:2px 10px;border-radius:50px;background:#dcfce7;color:var(--green-mid);margin-bottom:.5rem}
+.pipe-card h4{font-size:.95rem!important;font-weight:800!important;color:var(--green-dark)!important;margin-bottom:.35rem}
+.pipe-card p{font-size:.82rem!important;color:#374151!important;line-height:1.65;text-align:justify;margin:0}
+.pipe-detail-list{margin-top:.7rem;display:flex;flex-direction:column;gap:4px}
+.pipe-detail{display:flex;align-items:center;gap:7px;font-size:.76rem;color:#4b5563}
+.pipe-detail i{color:var(--green);font-size:.7rem;flex-shrink:0}
+.pipe-card-dark .pipe-detail{color:rgba(255,255,255,.7)}
+.pipe-card-dark .pipe-detail i{color:var(--accent)}
+
+/* ══ DEMO VISUALIZER ══ */
+.demo-wrap{max-width:960px;margin:0 auto;background:#fff;border-radius:var(--r-xl);border:1.5px solid #d1fae5;box-shadow:0 10px 44px rgba(16,185,129,.12);overflow:hidden}
+.demo-header{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));padding:1rem 1.4rem;display:flex;align-items:center;gap:10px}
+.demo-dots{display:flex;gap:6px}
+.demo-dot{width:11px;height:11px;border-radius:50%}
+.demo-dot:nth-child(1){background:#ff5f57}
+.demo-dot:nth-child(2){background:#febc2e}
+.demo-dot:nth-child(3){background:#28c840}
+.demo-title{color:rgba(255,255,255,.85);font-size:.75rem;font-weight:600;margin-left:8px}
+.demo-body{padding:1.4rem;display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.demo-left{display:flex;flex-direction:column;gap:.9rem}
+.upload-zone{border:2px dashed #a7f3d0;border-radius:var(--r-md);padding:1.5rem;text-align:center;background:#f0fdf7;transition:all .4s;cursor:pointer;position:relative;overflow:hidden}
+.upload-zone:hover{border-color:var(--green);background:#dcfce7}
+.upload-zone .uz-icon{font-size:2rem;color:var(--green);margin-bottom:.4rem}
+.upload-zone p{font-size:.78rem;color:var(--muted);margin:0}
+.upload-zone strong{display:block;font-size:.84rem;color:var(--green-dark);margin-bottom:.2rem}
+.scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);top:0;animation:scan 2s linear infinite;opacity:0}
+.upload-zone.scanning .scan-line{opacity:1}
+.upload-zone.scanning{border-color:var(--accent);background:#ecfdf5}
+.leaf-preview{width:100%;height:120px;object-fit:cover;border-radius:var(--r-md);display:none}
+.demo-progress{background:#f0fdf4;border-radius:var(--r-md);padding:.9rem 1rem}
+.demo-progress h5{font-size:.76rem!important;font-weight:700!important;color:var(--green-dark)!important;margin-bottom:.6rem}
+.prog-row{margin-bottom:.5rem}
+.prog-label{display:flex;justify-content:space-between;font-size:.71rem;font-weight:600;color:#374151;margin-bottom:3px}
+.prog-bar-bg{height:7px;background:#e5e7eb;border-radius:50px;overflow:hidden}
+.prog-bar{height:100%;border-radius:50px;width:0;transition:width 1.5s ease}
+.demo-right{display:flex;flex-direction:column;gap:.9rem}
+.result-box{background:linear-gradient(135deg,#dcfce7,#ecfdf5);border-radius:var(--r-md);padding:1rem;border:1.5px solid #6ee7b7}
+.result-box.hidden{opacity:.35;filter:grayscale(.6)}
+.result-header{display:flex;align-items:center;gap:8px;margin-bottom:.7rem}
+.result-ico{width:36px;height:36px;border-radius:10px;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem}
+.result-title{font-size:.78rem!important;font-weight:700!important;color:var(--green-dark)!important}
+.result-sub{font-size:.66rem;color:var(--muted)}
+.result-disease{font-size:1rem!important;font-weight:900!important;color:var(--green-dark)!important;margin-bottom:.2rem}
+.confidence-ring{display:flex;align-items:center;gap:.7rem;margin:.5rem 0}
+.ring-wrap{position:relative;width:56px;height:56px;flex-shrink:0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:var(--green-dark)}
+.conf-label{font-size:.78rem;color:#374151;line-height:1.5}
+.conf-label strong{display:block;color:var(--green-dark);font-size:.85rem}
+.step-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:.5rem}
+.chip{font-size:.62rem;font-weight:700;padding:3px 9px;border-radius:50px;background:#d1fae5;color:var(--green-mid)}
+.chip.done{background:#065f46;color:#fff}
+.history-box{background:#fff;border-radius:var(--r-md);padding:.9rem;border:1px solid #e5e7eb;flex:1}
+.history-box h5{font-size:.75rem!important;font-weight:700!important;color:var(--green-dark)!important;margin-bottom:.6rem;display:flex;align-items:center;gap:5px}
+.hist-row{display:flex;align-items:center;justify-content:space-between;padding:.35rem 0;border-bottom:1px solid #f3f4f6}
+.hist-row:last-child{border-bottom:none}
+.hist-name{font-size:.73rem;font-weight:600;color:#374151}
+.hist-conf{font-size:.68rem;font-weight:700;color:var(--green);background:#dcfce7;padding:1px 7px;border-radius:50px}
+.hist-date{font-size:.63rem;color:var(--muted)}
+.demo-btn{width:100%;padding:.6rem;background:var(--accent);color:var(--green-dark);font-weight:800;font-size:.78rem;border:none;border-radius:var(--r-md);cursor:pointer;transition:all .3s;letter-spacing:.5px;text-transform:uppercase}
+.demo-btn:hover{background:var(--green);color:#fff;transform:translateY(-2px);box-shadow:0 8px 20px rgba(56,239,125,.4)}
+
+/* ══ TRANSFER LEARNING EXPLAINER ══ */
+.tl-explainer{max-width:960px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start}
+.tl-card{background:#fff;border-radius:var(--r-lg);padding:1.3rem 1.2rem;border:1.5px solid var(--border);box-shadow:0 4px 18px rgba(0,0,0,.06);transition:all .4s cubic-bezier(.175,.885,.32,1.275)}
+.tl-card:hover{transform:translateY(-5px);box-shadow:0 16px 38px rgba(16,185,129,.14);border-color:#a7f3d0}
+.tl-card h4{font-size:.94rem!important;font-weight:800!important;color:var(--green-dark)!important;margin-bottom:.4rem}
+.tl-card p{font-size:.82rem!important;color:#374151!important;line-height:1.65;text-align:justify}
+.tl-layers{display:flex;flex-direction:column;gap:5px;margin-top:.8rem}
+.tl-layer{display:flex;align-items:center;gap:9px;padding:.45rem .8rem;border-radius:var(--r-sm);font-size:.77rem;font-weight:600;transition:transform .3s}
+.tl-layer:hover{transform:translateX(5px)}
+.tl-layer-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.layer-frozen{background:#f0fdf4;color:#065f46;border:1px solid #a7f3d0}
+.layer-frozen .tl-layer-dot{background:#10b981}
+.layer-trainable{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.layer-trainable .tl-layer-dot{background:#f59e0b}
+.layer-custom{background:#ede9fe;color:#4c1d95;border:1px solid #c4b5fd}
+.layer-custom .tl-layer-dot{background:#8b5cf6}
+
+/* ══ CNN DIAGRAM ══ */
+.cnn-diagram{max-width:960px;margin:0 auto;overflow-x:auto;padding-bottom:.5rem}
+.cnn-flow{display:flex;align-items:center;gap:.6rem;min-width:700px}
+.cnn-block{flex:1;text-align:center;position:relative}
+.cnn-visual{border-radius:var(--r-md);padding:.8rem .5rem;margin-bottom:.5rem;transition:transform .4s}
+.cnn-block:hover .cnn-visual{transform:scale(1.06)}
+.cnn-lbl{font-size:.65rem!important;font-weight:700!important;color:var(--green-dark)!important;letter-spacing:.5px;text-transform:uppercase}
+.cnn-sub{font-size:.6rem;color:var(--muted);margin-top:1px}
+.cnn-arrow{font-size:1.1rem;color:var(--green);flex-shrink:0;animation:float 2s ease infinite}
+
+/* ══ PREPROCESSING STEPS ══ */
+.preprocess-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;max-width:960px;margin:0 auto}
+.pp-card{background:#fff;border-radius:var(--r-lg);padding:1.1rem;text-align:center;border:1.5px solid var(--border);box-shadow:0 4px 14px rgba(0,0,0,.05);transition:all .4s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden}
+.pp-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.pp-card:nth-child(1)::before{background:linear-gradient(90deg,#0ea5e9,#38bdf8)}
+.pp-card:nth-child(2)::before{background:linear-gradient(90deg,#10b981,#34d399)}
+.pp-card:nth-child(3)::before{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.pp-card:nth-child(4)::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+.pp-card:hover{transform:translateY(-6px);box-shadow:0 16px 34px rgba(16,185,129,.14);border-color:#a7f3d0}
+.pp-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto .7rem}
+.pp-card h4{font-size:.88rem!important;font-weight:800!important;color:var(--green-dark)!important;margin-bottom:.3rem}
+.pp-card p{font-size:.78rem!important;color:#374151!important;line-height:1.65;text-align:justify;margin:0}
+.pp-tech{display:inline-block;margin-top:.5rem;font-size:.6rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 8px;border-radius:50px;background:#f0fdf4;color:var(--green-mid)}
+
+/* ══ FAQ ACCORDION ══ */
+.faq-wrap{max-width:780px;margin:0 auto}
+.faq-item{background:#fff;border-radius:var(--r-md);border:1.5px solid var(--border);margin-bottom:.7rem;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.faq-item.open{border-color:#6ee7b7;box-shadow:0 6px 22px rgba(16,185,129,.12)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.2rem;cursor:pointer;gap:1rem}
+.faq-q h5{font-size:.88rem!important;font-weight:700!important;color:var(--green-dark)!important;margin:0;line-height:1.4}
+.faq-icon{width:28px;height:28px;border-radius:50%;background:#dcfce7;color:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .3s,background .3s;font-size:.75rem}
+.faq-item.open .faq-icon{transform:rotate(45deg);background:var(--green);color:#fff}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s}
+.faq-a-inner{padding:0 1.2rem 1rem;font-size:.83rem;color:#374151;line-height:1.7}
+.faq-item.open .faq-a{max-height:300px}
+
+/* ══ ACCURACY SECTION ══ */
+.acc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:960px;margin:0 auto}
+.acc-card{background:#fff;border-radius:var(--r-lg);padding:1.2rem;text-align:center;border:1.5px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.06);transition:all .4s cubic-bezier(.175,.885,.32,1.275)}
+.acc-card:hover{transform:translateY(-6px);border-color:#a7f3d0;box-shadow:0 16px 36px rgba(16,185,129,.14)}
+.acc-ring{width:80px;height:80px;margin:0 auto .8rem;position:relative}
+.acc-ring svg{transform:rotate(-90deg)}
+.acc-ring-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:900;color:var(--green-dark)}
+.acc-card h4{font-size:.9rem!important;font-weight:800!important;color:var(--green-dark)!important;margin-bottom:.3rem}
+.acc-card p{font-size:.79rem!important;color:#4b5563!important;line-height:1.65;text-align:justify}
+
+/* ══ SCOPE CARDS (dark) ══ */
+.scope-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;max-width:1060px;margin:0 auto}
+.scope-card{border-radius:var(--r-lg);padding:1.3rem 1.1rem;border:1.5px solid rgba(255,255,255,.15);transition:transform .4s cubic-bezier(.175,.885,.32,1.275),box-shadow .4s;position:relative;overflow:hidden;text-align:center}
+.scope-card:hover{transform:translateY(-9px) scale(1.02);box-shadow:0 24px 50px rgba(0,0,0,.26)}
+.scope-card::before{content:'';position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.09) 0%,transparent 60%);pointer-events:none}
+.scope-ico-wrap{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;margin:0 auto .8rem;font-size:1.3rem;transition:transform .4s}
+.scope-card:hover .scope-ico-wrap{transform:scale(1.14) rotate(-6deg)}
+.scope-card h4{font-size:.9rem!important;font-weight:700!important;color:#fff!important;margin-bottom:.35rem}
+.scope-card p{font-size:.79rem;color:rgba(255,255,255,.78);line-height:1.65;text-align:justify}
+
+/* ══ CTA ══ */
+.cta-wrap{padding:1.8rem 6%;background:var(--bg)}
+.cta-inner{max-width:1060px;margin:0 auto;background:linear-gradient(135deg,#ecfdf5 0%,#d1fae5 50%,#a7f3d0 100%);border-radius:var(--r-xl);padding:2.4rem 2rem;text-align:center;position:relative;overflow:hidden;border:2px solid #6ee7b7;box-shadow:0 16px 48px rgba(16,185,129,.18)}
+.cta-inner::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(16,185,129,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(16,185,129,.06) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.cta-inner h2{font-size:clamp(1.4rem,2.8vw,2rem)!important;font-weight:900!important;color:var(--green-dark)!important;margin-bottom:.6rem;position:relative;z-index:1;text-align:center}
+.cta-inner h2 span{color:var(--green-mid)!important}
+.cta-inner p{font-size:.88rem;color:#065f46!important;max-width:480px;margin:0 auto 1.4rem;line-height:1.7;position:relative;z-index:1;text-align:center;font-weight:500}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.btn-cta-w{display:inline-flex;align-items:center;gap:7px;background:var(--accent);color:var(--green-dark);font-weight:800;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.65rem 1.6rem;border-radius:50px;border:2px solid var(--accent);transition:transform .3s,box-shadow .3s}
+.btn-cta-w:hover{transform:translateY(-4px) scale(1.04);box-shadow:0 12px 28px rgba(56,239,125,.45)}
+.btn-cta-o{display:inline-flex;align-items:center;gap:7px;background:transparent;color:var(--green-dark);font-weight:700;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;padding:.65rem 1.6rem;border-radius:50px;border:2px solid var(--green-dark);transition:transform .3s,background .3s}
+.btn-cta-o:hover{transform:translateY(-4px) scale(1.04);background:rgba(6,78,59,.08)}
+
+/* ══ CARD ANIMATION SYSTEM ══ */
+/* shimmer sweep on hover */
+@keyframes shimmer{0%{transform:translateX(-100%) skewX(-15deg)}100%{transform:translateX(200%) skewX(-15deg)}}
+/* icon bounce */
+@keyframes iconBounce{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-8px) scale(1.15)}60%{transform:translateY(-3px) scale(1.05)}}
+/* card pop in */
+@keyframes cardPop{0%{opacity:0;transform:translateY(28px) scale(.95)}60%{transform:translateY(-4px) scale(1.02)}100%{opacity:1;transform:translateY(0) scale(1)}}
+/* border glow pulse */
+@keyframes borderGlow{0%,100%{box-shadow:0 4px 20px rgba(16,185,129,.09)}50%{box-shadow:0 8px 32px rgba(16,185,129,.22)}}
+/* ripple on hover */
+@keyframes ripple{0%{transform:scale(0);opacity:.5}100%{transform:scale(4);opacity:0}}
+/* tilt shimmer */
+@keyframes tiltShimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+
+/* ══ UNIVERSAL ANIMATED CARD BASE ══ */
+.acard{
+  position:relative;overflow:hidden;
+  border-radius:var(--r-lg);
+  transition:transform .4s cubic-bezier(.175,.885,.32,1.275),
+             box-shadow .4s ease,
+             border-color .35s ease;
+  cursor:default;
+}
+/* shimmer layer */
+.acard::after{
+  content:'';
+  position:absolute;top:0;left:0;width:50%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:translateX(-100%) skewX(-15deg);
+  transition:none;
+  pointer-events:none;
+  z-index:10;
+}
+.acard:hover::after{animation:shimmer .65s ease forwards}
+.acard:hover{transform:translateY(-8px) scale(1.02);}
+/* ripple */
+.acard .ripple-circle{
+  position:absolute;border-radius:50%;
+  width:60px;height:60px;margin:-30px;
+  pointer-events:none;z-index:5;
+  animation:ripple .6s ease-out forwards;
+}
+
+/* icon animated */
+.acard:hover .card-ico,
+.acard:hover .ico-box,
+.acard:hover .scope-ico-wrap,
+.acard:hover .pp-icon{
+  animation:iconBounce .55s ease forwards;
+}
+
+/* ══ PIPE CARDS — 6 unique colors ══ */
+.pipe-card{background:#fff;border-radius:var(--r-lg);padding:1.2rem 1.3rem;border:1.5px solid #d1fae5;box-shadow:0 4px 20px rgba(16,185,129,.09);transition:all .4s cubic-bezier(.175,.885,.32,1.275);position:relative;overflow:hidden;}
+.pipe-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:4px 4px 0 0;}
+.pipe-card::after{content:'';position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%) skewX(-15deg);pointer-events:none;z-index:10;}
+.pipe-card:hover::after{animation:shimmer .65s ease forwards}
+.pipe-card:hover{transform:translateY(-6px) scale(1.01);}
+
+/* Step 1 — sky blue */
+.pipe-step:nth-child(1) .pipe-card{background:linear-gradient(145deg,#f0f9ff,#e0f2fe);border-color:#7dd3fc;}
+.pipe-step:nth-child(1) .pipe-card::before{background:linear-gradient(90deg,#0ea5e9,#38bdf8);}
+.pipe-step:nth-child(1) .pipe-card:hover{box-shadow:0 18px 42px rgba(14,165,233,.22);border-color:#38bdf8;}
+.pipe-step:nth-child(1) .pipe-tag{background:#bae6fd;color:#0369a1;}
+.pipe-step:nth-child(1) .pipe-detail i{color:#0ea5e9;}
+
+/* Step 2 — emerald green */
+.pipe-step:nth-child(2) .pipe-card{background:linear-gradient(145deg,#f0fdf4,#dcfce7);border-color:#6ee7b7;}
+.pipe-step:nth-child(2) .pipe-card::before{background:linear-gradient(90deg,#10b981,#34d399);}
+.pipe-step:nth-child(2) .pipe-card:hover{box-shadow:0 18px 42px rgba(16,185,129,.22);border-color:#34d399;}
+.pipe-step:nth-child(2) .pipe-tag{background:#a7f3d0;color:#065f46;}
+.pipe-step:nth-child(2) .pipe-detail i{color:#10b981;}
+
+/* Step 3 — amber orange */
+.pipe-step:nth-child(3) .pipe-card{background:linear-gradient(145deg,#fffbeb,#fef3c7);border-color:#fbbf24;}
+.pipe-step:nth-child(3) .pipe-card::before{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
+.pipe-step:nth-child(3) .pipe-card:hover{box-shadow:0 18px 42px rgba(245,158,11,.22);border-color:#f59e0b;}
+.pipe-step:nth-child(3) .pipe-tag{background:#fde68a;color:#92400e;}
+.pipe-step:nth-child(3) .pipe-detail i{color:#d97706;}
+
+/* Step 4 — violet purple */
+.pipe-step:nth-child(4) .pipe-card{background:linear-gradient(145deg,#f5f3ff,#ede9fe);border-color:#c4b5fd;}
+.pipe-step:nth-child(4) .pipe-card::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa);}
+.pipe-step:nth-child(4) .pipe-card:hover{box-shadow:0 18px 42px rgba(139,92,246,.22);border-color:#a78bfa;}
+.pipe-step:nth-child(4) .pipe-tag{background:#ddd6fe;color:#4c1d95;}
+.pipe-step:nth-child(4) .pipe-detail i{color:#8b5cf6;}
+
+/* Step 5 — rose red */
+.pipe-step:nth-child(5) .pipe-card{background:linear-gradient(145deg,#fff1f2,#fee2e2);border-color:#fca5a5;}
+.pipe-step:nth-child(5) .pipe-card::before{background:linear-gradient(90deg,#f43f5e,#fb7185);}
+.pipe-step:nth-child(5) .pipe-card:hover{box-shadow:0 18px 42px rgba(244,63,94,.22);border-color:#fb7185;}
+.pipe-step:nth-child(5) .pipe-tag{background:#fecaca;color:#9f1239;}
+.pipe-step:nth-child(5) .pipe-detail i{color:#f43f5e;}
+
+/* Step 6 — teal */
+.pipe-step:nth-child(6) .pipe-card{background:linear-gradient(145deg,#f0fdfa,#ccfbf1);border-color:#5eead4;}
+.pipe-step:nth-child(6) .pipe-card::before{background:linear-gradient(90deg,#14b8a6,#2dd4bf);}
+.pipe-step:nth-child(6) .pipe-card:hover{box-shadow:0 18px 42px rgba(20,184,166,.22);border-color:#2dd4bf;}
+.pipe-step:nth-child(6) .pipe-tag{background:#99f6e4;color:#0f766e;}
+.pipe-step:nth-child(6) .pipe-detail i{color:#14b8a6;}
+
+/* ══ PREPROCESSING CARDS — 4 unique colors ══ */
+.pp-card{position:relative;overflow:hidden;}
+.pp-card::after{content:'';position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.32),transparent);transform:translateX(-100%) skewX(-15deg);pointer-events:none;z-index:10;}
+.pp-card:hover::after{animation:shimmer .65s ease forwards}
+.pp-card:hover{transform:translateY(-8px) scale(1.03);}
+
+.pp-card:nth-child(1){background:linear-gradient(145deg,#eff6ff,#dbeafe)!important;border-color:#93c5fd!important;}
+.pp-card:nth-child(1):hover{box-shadow:0 18px 42px rgba(59,130,246,.2)!important;border-color:#60a5fa!important;}
+.pp-card:nth-child(1) .pp-icon{background:linear-gradient(135deg,#bfdbfe,#93c5fd)!important;}
+.pp-card:nth-child(1) .pp-icon i{color:#1d4ed8!important;}
+.pp-card:nth-child(1) .pp-tech{background:#bfdbfe!important;color:#1e40af!important;}
+
+.pp-card:nth-child(2){background:linear-gradient(145deg,#f0fdf4,#dcfce7)!important;border-color:#6ee7b7!important;}
+.pp-card:nth-child(2):hover{box-shadow:0 18px 42px rgba(16,185,129,.2)!important;border-color:#34d399!important;}
+.pp-card:nth-child(2) .pp-icon{background:linear-gradient(135deg,#a7f3d0,#6ee7b7)!important;}
+.pp-card:nth-child(2) .pp-icon i{color:#065f46!important;}
+.pp-card:nth-child(2) .pp-tech{background:#a7f3d0!important;color:#047857!important;}
+
+.pp-card:nth-child(3){background:linear-gradient(145deg,#fffbeb,#fef3c7)!important;border-color:#fcd34d!important;}
+.pp-card:nth-child(3):hover{box-shadow:0 18px 42px rgba(245,158,11,.2)!important;border-color:#fbbf24!important;}
+.pp-card:nth-child(3) .pp-icon{background:linear-gradient(135deg,#fde68a,#fcd34d)!important;}
+.pp-card:nth-child(3) .pp-icon i{color:#92400e!important;}
+.pp-card:nth-child(3) .pp-tech{background:#fde68a!important;color:#b45309!important;}
+
+.pp-card:nth-child(4){background:linear-gradient(145deg,#f5f3ff,#ede9fe)!important;border-color:#c4b5fd!important;}
+.pp-card:nth-child(4):hover{box-shadow:0 18px 42px rgba(139,92,246,.2)!important;border-color:#a78bfa!important;}
+.pp-card:nth-child(4) .pp-icon{background:linear-gradient(135deg,#ddd6fe,#c4b5fd)!important;}
+.pp-card:nth-child(4) .pp-icon i{color:#4c1d95!important;}
+.pp-card:nth-child(4) .pp-tech{background:#ddd6fe!important;color:#6d28d9!important;}
+
+/* ══ ACCURACY CARDS — 3 unique colors ══ */
+.acc-card{position:relative;overflow:hidden;}
+.acc-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:4px 4px 0 0;}
+.acc-card::after{content:'';position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);transform:translateX(-100%) skewX(-15deg);pointer-events:none;z-index:10;}
+.acc-card:hover::after{animation:shimmer .65s ease forwards}
+.acc-card:hover{transform:translateY(-8px) scale(1.03);}
+
+.acc-card:nth-child(1){background:linear-gradient(145deg,#f0fdf4,#dcfce7)!important;border-color:#6ee7b7!important;}
+.acc-card:nth-child(1)::before{background:linear-gradient(90deg,#10b981,#34d399);}
+.acc-card:nth-child(1):hover{box-shadow:0 18px 42px rgba(16,185,129,.22)!important;border-color:#34d399!important;}
+.acc-card:nth-child(1) .acc-ring-text{color:#065f46!important;}
+
+.acc-card:nth-child(2){background:linear-gradient(145deg,#eff6ff,#dbeafe)!important;border-color:#93c5fd!important;}
+.acc-card:nth-child(2)::before{background:linear-gradient(90deg,#0ea5e9,#38bdf8);}
+.acc-card:nth-child(2):hover{box-shadow:0 18px 42px rgba(14,165,233,.22)!important;border-color:#60a5fa!important;}
+.acc-card:nth-child(2) .acc-ring-text{color:#0369a1!important;}
+
+.acc-card:nth-child(3){background:linear-gradient(145deg,#f5f3ff,#ede9fe)!important;border-color:#c4b5fd!important;}
+.acc-card:nth-child(3)::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa);}
+.acc-card:nth-child(3):hover{box-shadow:0 18px 42px rgba(139,92,246,.22)!important;border-color:#a78bfa!important;}
+.acc-card:nth-child(3) .acc-ring-text{color:#4c1d95!important;}
+
+/* ══ SCOPE CARDS — 3 unique bolder colors ══ */
+.scope-card{position:relative;overflow:hidden;}
+.scope-card::after{content:'';position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transform:translateX(-100%) skewX(-15deg);pointer-events:none;z-index:10;}
+.scope-card:hover::after{animation:shimmer .65s ease forwards}
+
+.scope-card:nth-child(1){background:linear-gradient(145deg,#064e3b,#065f46)!important;}
+.scope-card:nth-child(1):hover{box-shadow:0 24px 50px rgba(6,78,59,.5)!important;transform:translateY(-10px) scale(1.03)!important;}
+.scope-card:nth-child(2){background:linear-gradient(145deg,#1e3a5f,#1d4ed8)!important;}
+.scope-card:nth-child(2):hover{box-shadow:0 24px 50px rgba(29,78,216,.5)!important;transform:translateY(-10px) scale(1.03)!important;}
+.scope-card:nth-child(3){background:linear-gradient(145deg,#3b0764,#6d28d9)!important;}
+.scope-card:nth-child(3):hover{box-shadow:0 24px 50px rgba(109,40,217,.5)!important;transform:translateY(-10px) scale(1.03)!important;}
+
+/* ══ TL CARDS — 2 unique colors ══ */
+.tl-card{position:relative;overflow:hidden;}
+.tl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;border-radius:4px 4px 0 0;}
+.tl-card::after{content:'';position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);transform:translateX(-100%) skewX(-15deg);pointer-events:none;z-index:10;}
+.tl-card:hover::after{animation:shimmer .65s ease forwards}
+.tl-card:hover{transform:translateY(-6px) scale(1.01);}
+
+.tl-card:nth-child(1){background:linear-gradient(145deg,#f0fdf4,#dcfce7)!important;border-color:#6ee7b7!important;}
+.tl-card:nth-child(1)::before{background:linear-gradient(90deg,#10b981,#34d399);}
+.tl-card:nth-child(1):hover{box-shadow:0 18px 42px rgba(16,185,129,.2)!important;border-color:#34d399!important;}
+
+.tl-card:nth-child(2){background:linear-gradient(145deg,#eff6ff,#dbeafe)!important;border-color:#93c5fd!important;}
+.tl-card:nth-child(2)::before{background:linear-gradient(90deg,#0ea5e9,#6366f1);}
+.tl-card:nth-child(2):hover{box-shadow:0 18px 42px rgba(14,165,233,.2)!important;border-color:#60a5fa!important;}
+
+/* ══ MINI STATS — bounce animation on load ══ */
+.mstat{animation:cardPop .6s cubic-bezier(.175,.885,.32,1.275) both!important;}
+.mstat:hover{transform:translateY(-9px) scale(1.05)!important;}
+.mstat:nth-child(1){animation-delay:.1s!important;}
+.mstat:nth-child(2){animation-delay:.2s!important;}
+.mstat:nth-child(3){animation-delay:.3s!important;}
+.mstat:nth-child(4){animation-delay:.4s!important;}
+
+/* ══ FAQ ITEMS — colored left border ══ */
+.faq-item{transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease;}
+.faq-item:hover{transform:translateX(4px);}
+.faq-item:nth-child(1){border-left:4px solid #0ea5e9;}
+.faq-item:nth-child(1).open{border-color:#0ea5e9;box-shadow:0 6px 22px rgba(14,165,233,.15)!important;}
+.faq-item:nth-child(2){border-left:4px solid #10b981;}
+.faq-item:nth-child(2).open{border-color:#10b981;box-shadow:0 6px 22px rgba(16,185,129,.15)!important;}
+.faq-item:nth-child(3){border-left:4px solid #f59e0b;}
+.faq-item:nth-child(3).open{border-color:#f59e0b;box-shadow:0 6px 22px rgba(245,158,11,.15)!important;}
+.faq-item:nth-child(4){border-left:4px solid #8b5cf6;}
+.faq-item:nth-child(4).open{border-color:#8b5cf6;box-shadow:0 6px 22px rgba(139,92,246,.15)!important;}
+.faq-item:nth-child(5){border-left:4px solid #f43f5e;}
+.faq-item:nth-child(5).open{border-color:#f43f5e;box-shadow:0 6px 22px rgba(244,63,94,.15)!important;}
+.faq-item:nth-child(6){border-left:4px solid #14b8a6;}
+.faq-item:nth-child(6).open{border-color:#14b8a6;box-shadow:0 6px 22px rgba(20,184,166,.15)!important;}
+
+/* FAQ icon colors per item */
+.faq-item:nth-child(1) .faq-icon{background:#e0f2fe;color:#0369a1;}
+.faq-item:nth-child(1).open .faq-icon{background:#0ea5e9;}
+.faq-item:nth-child(2) .faq-icon{background:#dcfce7;color:#065f46;}
+.faq-item:nth-child(2).open .faq-icon{background:#10b981;}
+.faq-item:nth-child(3) .faq-icon{background:#fef3c7;color:#92400e;}
+.faq-item:nth-child(3).open .faq-icon{background:#f59e0b;}
+.faq-item:nth-child(4) .faq-icon{background:#ede9fe;color:#4c1d95;}
+.faq-item:nth-child(4).open .faq-icon{background:#8b5cf6;}
+.faq-item:nth-child(5) .faq-icon{background:#fee2e2;color:#9f1239;}
+.faq-item:nth-child(5).open .faq-icon{background:#f43f5e;}
+.faq-item:nth-child(6) .faq-icon{background:#ccfbf1;color:#0f766e;}
+.faq-item:nth-child(6).open .faq-icon{background:#14b8a6;}
+
+/* ══ CNN BLOCKS — colored unique ══ */
+.cnn-block:nth-child(1) .cnn-visual{background:linear-gradient(135deg,#1e3a8a,#1d4ed8)!important;border:1.5px solid #60a5fa;}
+.cnn-block:nth-child(3) .cnn-visual{background:linear-gradient(135deg,#064e3b,#065f46)!important;border:1.5px solid var(--accent);}
+.cnn-block:nth-child(5) .cnn-visual{background:linear-gradient(135deg,#78350f,#92400e)!important;border:1.5px solid #fb923c;}
+.cnn-block:nth-child(7) .cnn-visual{background:linear-gradient(135deg,#3b0764,#6d28d9)!important;border:1.5px solid #a78bfa;}
+.cnn-block:nth-child(9) .cnn-visual{background:linear-gradient(135deg,#14532d,#166534)!important;border:1.5px solid #4ade80;}
+.cnn-block:nth-child(11) .cnn-visual{background:linear-gradient(135deg,#7f1d1d,#991b1b)!important;border:1.5px solid #f472b6;}
+.cnn-block .cnn-visual{transition:transform .4s,box-shadow .4s;}
+.cnn-block:hover .cnn-visual{transform:scale(1.1) translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.3);}
+
+/* ══ HISTORY ROWS colored ══ */
+.hist-row:nth-child(1) .hist-conf{background:#dcfce7;color:#065f46;}
+.hist-row:nth-child(2) .hist-conf{background:#dbeafe;color:#1e40af;}
+.hist-row:nth-child(3) .hist-conf{background:#fef3c7;color:#92400e;}
+.hist-row{transition:background .25s,transform .25s;}
+.hist-row:hover{background:#f9fafb;transform:translateX(3px);}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:1024px){
+  .pipeline-line{display:none}
+  .pipe-step{grid-template-columns:1fr;gap:.7rem}
+  .pipe-step-left{text-align:left;padding-right:0;padding-left:0}
+  .pipe-step-right{padding-left:0}
+  .pipe-center{flex-direction:row;justify-content:flex-start;gap:.7rem;padding-left:.5rem}
+  .tl-explainer{grid-template-columns:1fr}
+  .preprocess-grid{grid-template-columns:repeat(2,1fr)}
+  .acc-grid{grid-template-columns:1fr 1fr}
+  .scope-grid{grid-template-columns:repeat(2,1fr)}
+  .demo-body{grid-template-columns:1fr}
+  .mini-stats{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .preprocess-grid,.acc-grid,.scope-grid{grid-template-columns:1fr}
+  .mini-stats{grid-template-columns:1fr 1fr}
+  .cnn-flow{gap:.3rem}
+  .page-hero{padding:96px 5% 48px;min-height:36vh}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ HERO ═══ -->
+<section class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?auto=format&fit=crop&q=85&w=1800')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-grid"></div>
+  <div class="h-orb h-orb1"></div><div class="h-orb h-orb2"></div>
+  <div class="page-hero-inner">
+    <div class="hero-pill">Technical Deep Dive &mdash; CropAI System</div>
+    <h1>How <em>CropAI</em><br>Actually Works</h1>
+    <p class="hero-sub">From a single leaf photo to an expert-level disease diagnosis — a complete walkthrough of the AI pipeline, preprocessing, model architecture, and result delivery.</p>
+    <div class="hero-btns">
+      <a href="#pipeline" class="btn-g"><i class="fas fa-route"></i> View Full Pipeline</a>
+      <a href="{% url 'home' %}#diagnostic-lab" class="btn-o"><i class="fas fa-upload"></i> Try It Now</a>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ QUICK STATS ═══
+<div style="padding:1.8rem 6%;background:var(--bg)">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">At a Glance</span>
+    <h2 class="section-title">The Numbers <span class="accent">Behind</span> CropAI</h2>
+    <span class="section-title-line"></span>
+  </div>
+  <div class="mini-stats">
+    <div class="mstat"><span class="mstat-emoji">⚡</span><div class="mstat-num">~60s</div><div class="mstat-lbl">End-to-End Prediction</div></div>
+    <div class="mstat"><span class="mstat-emoji">🎯</span><div class="mstat-num">95%+</div><div class="mstat-lbl">Validation Accuracy</div></div>
+    <div class="mstat"><span class="mstat-emoji">🧠</span><div class="mstat-num">38+</div><div class="mstat-lbl">Disease Classes</div></div>
+    <div class="mstat"><span class="mstat-emoji">📐</span><div class="mstat-num">224px</div><div class="mstat-lbl">CNN Input Resolution</div></div>
+  </div>
+</div> -->
+
+
+<!-- ═══ SECTION 1 — LIVE DEMO SIMULATION ═══ -->
+<section class="sec-w">
+  <div class="sec-hd reveal">
+    <span class="sec-tag" style="background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd">Interactive Demo</span>
+    <h2 class="section-title">See the <span class="accent">System</span> in Action</h2>
+    <span class="section-title-line" style="background:linear-gradient(90deg,#0ea5e9,var(--accent))"></span>
+    <p class="sec-desc">Click "Simulate Upload" below to watch a real prediction walkthrough — from image upload to final result display.</p>
+  </div>
+  <div class="demo-wrap reveal">
+    <div class="demo-header">
+      <div class="demo-dots"><div class="demo-dot"></div><div class="demo-dot"></div><div class="demo-dot"></div></div>
+      <div class="demo-title">CropAI &mdash; Disease Prediction Dashboard &nbsp;|&nbsp; Farmer View</div>
+    </div>
+    <div class="demo-body">
+      <div class="demo-left">
+        <div class="upload-zone" id="uploadZone">
+          <div class="scan-line"></div>
+          <div class="uz-icon" id="uzIcon"><i class="fas fa-cloud-upload-alt"></i></div>
+          <strong id="uzTitle">Upload Leaf Image</strong>
+          <p id="uzDesc">Drag &amp; drop or click to upload JPG / PNG</p>
+        </div>
+        <div class="demo-progress">
+          <h5><i class="fas fa-microchip" style="color:var(--green);margin-right:5px"></i> Processing Pipeline</h5>
+          <div class="prog-row">
+            <div class="prog-label"><span>Image Validation</span><span id="p1v">0%</span></div>
+            <div class="prog-bar-bg"><div class="prog-bar" id="p1" style="background:linear-gradient(90deg,#0ea5e9,#38bdf8)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-label"><span>Preprocessing (OpenCV)</span><span id="p2v">0%</span></div>
+            <div class="prog-bar-bg"><div class="prog-bar" id="p2" style="background:linear-gradient(90deg,#10b981,#34d399)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-label"><span>CNN Inference</span><span id="p3v">0%</span></div>
+            <div class="prog-bar-bg"><div class="prog-bar" id="p3" style="background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-label"><span>Result Generation</span><span id="p4v">0%</span></div>
+            <div class="prog-bar-bg"><div class="prog-bar" id="p4" style="background:linear-gradient(90deg,#8b5cf6,#a78bfa)"></div></div>
+          </div>
+          <div style="margin-top:.6rem">
+            <div class="step-chips">
+              <span class="chip" id="chip1">Validate</span>
+              <span class="chip" id="chip2">Resize</span>
+              <span class="chip" id="chip3">Normalize</span>
+              <span class="chip" id="chip4">Infer</span>
+              <span class="chip" id="chip5">Display</span>
+            </div>
+          </div>
+        </div>
+        <button class="demo-btn" id="demoBtn" onclick="runDemo()"><i class="fas fa-play-circle"></i> &nbsp;Simulate Upload</button>
+      </div>
+      <div class="demo-right">
+        <div class="result-box" id="resultBox">
+          <div class="result-header">
+            <div class="result-ico"><i class="fas fa-microscope"></i></div>
+            <div>
+              <div class="result-title">Prediction Result</div>
+              <div class="result-sub" id="resultStatus">Awaiting image upload...</div>
+            </div>
+          </div>
+          <div id="resultContent" style="opacity:.3;transition:opacity .5s">
+            <div class="result-disease" id="diseaseName">— &nbsp;No Prediction Yet</div>
+            <div class="confidence-ring">
+              <div class="ring-wrap">
+                <svg width="56" height="56" viewBox="0 0 56 56">
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="#e5e7eb" stroke-width="5"/>
+                  <circle cx="28" cy="28" r="22" fill="none" stroke="#10b981" stroke-width="5"
+                    stroke-dasharray="138.2" stroke-dashoffset="138.2" id="confCircle"
+                    stroke-linecap="round" style="transition:stroke-dashoffset 1.5s ease"/>
+                </svg>
+                <div class="ring-text" id="confText">0%</div>
+              </div>
+              <div class="conf-label">
+                <strong id="confLabel">Confidence Score</strong>
+                <span id="confDesc">Upload an image to see the prediction confidence level.</span>
+              </div>
+            </div>
+            <div style="font-size:.75rem;color:#374151;margin-top:.3rem">
+              <i class="fas fa-leaf" style="color:var(--green);margin-right:4px"></i>
+              <span id="cropType">Crop Type: —</span> &nbsp;|&nbsp;
+              <i class="fas fa-clock" style="color:var(--green);margin-left:2px;margin-right:4px"></i>
+              <span id="predTime">Time: —</span>
+            </div>
+          </div>
+        </div>
+        <div class="history-box">
+          <h5><i class="fas fa-history" style="color:var(--green)"></i> &nbsp;Recent Predictions</h5>
+          <div class="hist-row"><div><div class="hist-name">Tomato — Late Blight</div><div class="hist-date">Today, 10:24 AM</div></div><span class="hist-conf">97.3%</span></div>
+          <div class="hist-row"><div><div class="hist-name">Wheat — Yellow Rust</div><div class="hist-date">Today, 9:51 AM</div></div><span class="hist-conf">93.8%</span></div>
+          <div class="hist-row"><div><div class="hist-name">Potato — Healthy</div><div class="hist-date">Yesterday</div></div><span class="hist-conf">99.1%</span></div>
+          <div class="hist-row" id="newHistRow" style="display:none"><div><div class="hist-name" id="newHistName">—</div><div class="hist-date">Just now</div></div><span class="hist-conf" id="newHistConf">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 2 — FULL PIPELINE ═══ -->
+<section id="pipeline" class="sec-bg-img">
+  <div class="bg-layer" style="background-image:url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1600');background-attachment:fixed"></div>
+  <div class="bg-overlay"></div>
+  <div class="sec-content">
+    <div class="sec-hd reveal">
+      <span class="sec-tag">Step-by-Step Pipeline</span>
+      <h2 class="section-title">6 Steps from <span class="accent">Photo</span> to Diagnosis</h2>
+      <span class="section-title-line"></span>
+      <p class="sec-desc">Every image passes through a precise six-stage pipeline — each step validated and optimized for maximum accuracy and speed.</p>
+    </div>
+    <div class="pipeline">
+      <div class="pipeline-line"></div>
+
+      <!-- Step 1 -->
+      <div class="pipe-step reveal d1">
+        <div class="pipe-step-left">
+          <div class="pipe-card">
+            <span class="pipe-tag">Step 1</span>
+            <h4><i class="fas fa-cloud-upload-alt" style="color:#0ea5e9;margin-right:6px"></i>Image Upload & Validation</h4>
+            <p>The farmer visits the CropAI dashboard and uploads a JPG or PNG photo of a diseased crop leaf — via drag-and-drop or file browser. Django immediately validates the file format, size (&lt;10MB), and image dimensions before allowing it to proceed.</p>
+            <div class="pipe-detail-list">
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Accepted formats: JPG, PNG, WEBP</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Max file size: 10 MB</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Secure file storage with UUID naming</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Instant error feedback if invalid</div>
+            </div>
+          </div>
+        </div>
+        <div class="pipe-center">
+          <div class="pipe-num" style="background:linear-gradient(135deg,#0ea5e9,#0369a1)">1</div>
+        </div>
+        <div class="pipe-step-right" style="display:flex;align-items:center">
+          <div style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);border-radius:var(--r-lg);padding:1.2rem;border:1.5px solid #7dd3fc;text-align:center;width:100%">
+            <i class="fas fa-image" style="font-size:2.2rem;color:#0369a1;margin-bottom:.5rem;display:block"></i>
+            <div style="font-size:.78rem;font-weight:700;color:#0369a1">Django File Handler</div>
+            <div style="font-size:.7rem;color:#0369a1;margin-top:3px;opacity:.8">request.FILES['image'] → validate → save</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="pipe-step reveal d2">
+        <div class="pipe-step-left" style="display:flex;align-items:center">
+          <div style="background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-radius:var(--r-lg);padding:1.2rem;border:1.5px solid #6ee7b7;text-align:center;width:100%">
+            <i class="fas fa-crop-alt" style="font-size:2.2rem;color:#065f46;margin-bottom:.5rem;display:block"></i>
+            <div style="font-size:.78rem;font-weight:700;color:#065f46">OpenCV Pipeline</div>
+            <div style="font-size:.7rem;color:#065f46;margin-top:3px;opacity:.8">imread → resize(224,224) → normalize /255</div>
+          </div>
+        </div>
+        <div class="pipe-center">
+          <div class="pipe-num" style="background:linear-gradient(135deg,#10b981,#064e3b)">2</div>
+        </div>
+        <div class="pipe-step-right">
+          <div class="pipe-card">
+            <span class="pipe-tag">Step 2</span>
+            <h4><i class="fas fa-sliders-h" style="color:#10b981;margin-right:6px"></i>Image Preprocessing (OpenCV)</h4>
+            <p>The saved image is loaded by OpenCV and goes through a 3-step preprocessing pipeline to match the exact input format expected by the CNN model. This step is critical — without correct preprocessing, model accuracy drops drastically.</p>
+            <div class="pipe-detail-list">
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Resize to 224×224 pixels (MobileNetV2 standard)</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Convert BGR → RGB color space</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Normalize pixels: divide by 255.0</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Expand dims: shape (224,224,3) → (1,224,224,3)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="pipe-step reveal d3">
+        <div class="pipe-step-left">
+          <div class="pipe-card">
+            <span class="pipe-tag">Step 3</span>
+            <h4><i class="fas fa-brain" style="color:#f59e0b;margin-right:6px"></i>CNN Feature Extraction</h4>
+            <p>The preprocessed image array is passed into the pre-trained CNN base (MobileNetV2 / EfficientNet). These frozen layers — trained on 1.2 million ImageNet images — automatically detect visual patterns: edges, textures, colors, shapes, and disease-specific lesion features.</p>
+            <div class="pipe-detail-list">
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Pre-trained backbone: MobileNetV2</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Convolutional layers extract 1280 feature maps</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> GlobalAveragePooling2D reduces to 1D vector</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Frozen weights — no retraining needed</div>
+            </div>
+          </div>
+        </div>
+        <div class="pipe-center">
+          <div class="pipe-num" style="background:linear-gradient(135deg,#f59e0b,#92400e)">3</div>
+        </div>
+        <div class="pipe-step-right" style="display:flex;align-items:center">
+          <div style="background:linear-gradient(135deg,#fef3c7,#fde68a);border-radius:var(--r-lg);padding:1.2rem;border:1.5px solid #fbbf24;text-align:center;width:100%">
+            <i class="fas fa-network-wired" style="font-size:2.2rem;color:#92400e;margin-bottom:.5rem;display:block"></i>
+            <div style="font-size:.78rem;font-weight:700;color:#92400e">MobileNetV2 Base</div>
+            <div style="font-size:.7rem;color:#92400e;margin-top:3px;opacity:.8">153 frozen layers → 1280 feature maps</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="pipe-step reveal d4">
+        <div class="pipe-step-left" style="display:flex;align-items:center">
+          <div style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-radius:var(--r-lg);padding:1.2rem;border:1.5px solid #c4b5fd;text-align:center;width:100%">
+            <i class="fas fa-sitemap" style="font-size:2.2rem;color:#4c1d95;margin-bottom:.5rem;display:block"></i>
+            <div style="font-size:.78rem;font-weight:700;color:#4c1d95">Softmax Classifier</div>
+            <div style="font-size:.7rem;color:#4c1d95;margin-top:3px;opacity:.8">Dense(128) → Dense(38, softmax)</div>
+          </div>
+        </div>
+        <div class="pipe-center">
+          <div class="pipe-num" style="background:linear-gradient(135deg,#8b5cf6,#4c1d95)">4</div>
+        </div>
+        <div class="pipe-step-right">
+          <div class="pipe-card">
+            <span class="pipe-tag">Step 4</span>
+            <h4><i class="fas fa-sitemap" style="color:#8b5cf6;margin-right:6px"></i>Disease Classification</h4>
+            <p>The extracted feature vector passes through the custom classification head — two dense layers trained specifically on the PlantVillage crop disease dataset. The final Softmax layer outputs a probability score for each of the 38+ disease classes.</p>
+            <div class="pipe-detail-list">
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Dense(128, ReLU) — custom disease layer</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Dropout(0.3) — prevents overfitting</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Dense(38, Softmax) — 38 class probabilities</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> argmax selects highest probability class</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="pipe-step reveal d5">
+        <div class="pipe-step-left">
+          <div class="pipe-card">
+            <span class="pipe-tag">Step 5</span>
+            <h4><i class="fas fa-chart-bar" style="color:#f43f5e;margin-right:6px"></i>Result Display</h4>
+            <p>Django receives the prediction — disease class name and confidence percentage — from the AI model and renders it on the farmer's dashboard within minutes of upload. A color-coded status (Healthy / Diseased) provides instant visual feedback.</p>
+            <div class="pipe-detail-list">
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Disease name from CLASS_NAMES list</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Confidence: max(softmax) × 100%</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Color badge: Green = Healthy, Red = Diseased</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Uploaded image shown alongside result</div>
+            </div>
+          </div>
+        </div>
+        <div class="pipe-center">
+          <div class="pipe-num" style="background:linear-gradient(135deg,#f43f5e,#9f1239)">5</div>
+        </div>
+        <div class="pipe-step-right" style="display:flex;align-items:center">
+          <div style="background:linear-gradient(135deg,#fee2e2,#fecaca);border-radius:var(--r-lg);padding:1.2rem;border:1.5px solid #fca5a5;text-align:center;width:100%">
+            <i class="fas fa-desktop" style="font-size:2.2rem;color:#9f1239;margin-bottom:.5rem;display:block"></i>
+            <div style="font-size:.78rem;font-weight:700;color:#9f1239">Django Template</div>
+            <div style="font-size:.7rem;color:#9f1239;margin-top:3px;opacity:.8">result.html → disease + confidence + image</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="pipe-step reveal d6">
+        <div class="pipe-step-left" style="display:flex;align-items:center">
+          <div style="background:linear-gradient(135deg,#ccfbf1,#99f6e4);border-radius:var(--r-lg);padding:1.2rem;border:1.5px solid #2dd4bf;text-align:center;width:100%">
+            <i class="fas fa-database" style="font-size:2.2rem;color:#0f766e;margin-bottom:.5rem;display:block"></i>
+            <div style="font-size:.78rem;font-weight:700;color:#0f766e">SQLite3</div>
+            <div style="font-size:.7rem;color:#0f766e;margin-top:3px;opacity:.8">Prediction.objects.create(user, disease, conf)</div>
+          </div>
+        </div>
+        <div class="pipe-center">
+          <div class="pipe-num" style="background:linear-gradient(135deg,#00C9A7,#065f46)">6</div>
+        </div>
+        <div class="pipe-step-right">
+          <div class="pipe-card">
+            <span class="pipe-tag">Step 6</span>
+            <h4><i class="fas fa-history" style="color:#00C9A7;margin-right:6px"></i>Storage & History</h4>
+            <p>The prediction result — disease name, confidence score, image path, and timestamp — is securely saved to the database under the logged-in farmer's account. The farmer can revisit their full prediction history at any time through the dashboard.</p>
+            <div class="pipe-detail-list">
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Stored: user, image path, disease, confidence, timestamp</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Full prediction history per farmer account</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Admin can view all users' predictions</div>
+              <div class="pipe-detail"><i class="fas fa-check-circle"></i> Data secured with Django authentication</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 3 — PREPROCESSING DETAIL ═══ -->
+<section class="sec-w">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">Image Preprocessing</span>
+    <h2 class="section-title">Why <span class="accent">Preprocessing</span> Matters</h2>
+    <span class="section-title-line"></span>
+    <p class="sec-desc">A CNN model only works correctly when images match its exact training format. These 4 steps transform raw farmer photos into model-ready arrays.</p>
+  </div>
+  <div class="preprocess-grid">
+    <div class="pp-card reveal d1">
+      <div class="pp-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)"><i class="fas fa-expand-arrows-alt" style="color:#1d4ed8"></i></div>
+      <h4>1. Resize to 224×224</h4>
+      <p>Every image — regardless of original size — is resized to exactly 224×224 pixels. This is the standard input size for MobileNetV2 and EfficientNet architectures.</p>
+      <span class="pp-tech">OpenCV cv2.resize()</span>
+    </div>
+    <div class="pp-card reveal d2">
+      <div class="pp-icon" style="background:linear-gradient(135deg,#d1fae5,#a7f3d0)"><i class="fas fa-palette" style="color:#065f46"></i></div>
+      <h4>2. BGR → RGB Convert</h4>
+      <p>OpenCV loads images in BGR format by default. The model was trained on RGB images, so we convert the channel order to prevent color distortion in predictions.</p>
+      <span class="pp-tech">cv2.cvtColor(BGR2RGB)</span>
+    </div>
+    <div class="pp-card reveal d3">
+      <div class="pp-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a)"><i class="fas fa-divide" style="color:#92400e"></i></div>
+      <h4>3. Normalize (÷255)</h4>
+      <p>Pixel values are divided by 255.0 to scale the range from [0–255] to [0.0–1.0]. Normalized inputs train faster, converge better, and produce more stable confidence scores.</p>
+      <span class="pp-tech">img_array / 255.0</span>
+    </div>
+    <div class="pp-card reveal d4">
+      <div class="pp-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe)"><i class="fas fa-layer-group" style="color:#4c1d95"></i></div>
+      <h4>4. Expand Dimensions</h4>
+      <p>The model expects a 4D input batch of shape (batch, height, width, channels). We add a batch dimension using np.expand_dims to transform (224,224,3) → (1,224,224,3).</p>
+      <span class="pp-tech">np.expand_dims(axis=0)</span>
+    </div>
+  </div>
+
+  <!-- Code Block -->
+  <div style="max-width:780px;margin:1.8rem auto 0;background:#0d2f1e;border-radius:var(--r-lg);overflow:hidden;border:1.5px solid rgba(56,239,125,.2);box-shadow:0 8px 28px rgba(0,0,0,.18)" class="reveal">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.7rem 1.2rem;background:rgba(56,239,125,.08);border-bottom:1px solid rgba(56,239,125,.15)">
+      <span style="font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:1px;text-transform:uppercase">utils.py &mdash; Preprocessing Function</span>
+      <span style="font-size:.65rem;color:rgba(255,255,255,.45)">Python · OpenCV · NumPy</span>
+    </div>
+    <pre style="padding:1.2rem 1.4rem;font-size:.78rem;line-height:1.8;color:#a7f3d0;overflow-x:auto;font-family:'Courier New',monospace"><span style="color:#6ee7b7">import</span> numpy <span style="color:#6ee7b7">as</span> np
+<span style="color:#6ee7b7">import</span> cv2
+<span style="color:#6ee7b7">from</span> tensorflow.keras.models <span style="color:#6ee7b7">import</span> load_model
+
+<span style="color:rgba(255,255,255,.35)"># Load model once at startup (not per request)</span>
+model = load_model(<span style="color:#fde68a">'crop_app/ml_model/crop_model.h5'</span>)
+
+CLASS_NAMES = [<span style="color:#fde68a">'Apple___Apple_scab'</span>, <span style="color:#fde68a">'Apple___Black_rot'</span>,
+               <span style="color:#fde68a">'Tomato___Late_blight'</span>, <span style="color:#fde68a">'Tomato___Healthy'</span>, <span style="color:rgba(255,255,255,.35)"># ... 38 total</span>]
+
+<span style="color:#6ee7b7">def</span> <span style="color:#38EF7D">predict_disease</span>(image_path):
+    <span style="color:rgba(255,255,255,.35)"># Step 1: Load image</span>
+    img = cv2.imread(image_path)
+
+    <span style="color:rgba(255,255,255,.35)"># Step 2: Convert BGR → RGB</span>
+    img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+    <span style="color:rgba(255,255,255,.35)"># Step 3: Resize to 224×224</span>
+    img = cv2.resize(img, (<span style="color:#fde68a">224</span>, <span style="color:#fde68a">224</span>))
+
+    <span style="color:rgba(255,255,255,.35)"># Step 4: Normalize pixel values</span>
+    img_array = np.array(img) / <span style="color:#fde68a">255.0</span>
+
+    <span style="color:rgba(255,255,255,.35)"># Step 5: Expand batch dimension</span>
+    img_array = np.expand_dims(img_array, axis=<span style="color:#fde68a">0</span>)  <span style="color:rgba(255,255,255,.35)"># (1,224,224,3)</span>
+
+    <span style="color:rgba(255,255,255,.35)"># Step 6: Run prediction</span>
+    predictions = model.predict(img_array)
+    class_idx = np.argmax(predictions[<span style="color:#fde68a">0</span>])
+    confidence = <span style="color:#6ee7b7">round</span>(<span style="color:#6ee7b7">float</span>(predictions[<span style="color:#fde68a">0</span>][class_idx]) * <span style="color:#fde68a">100</span>, <span style="color:#fde68a">2</span>)
+
+    <span style="color:#6ee7b7">return</span> CLASS_NAMES[class_idx], confidence</pre>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 4 — CNN ARCHITECTURE ═══ -->
+<section class="sec-dark" style="background:#1a1a1a">
+  <div class="sec-hd reveal" style="padding-bottom:0">
+    <span class="sec-tag" style="background:#1a1a1a;color:#38EF7D;border:1.5px solid #38EF7D;font-size:.85rem;padding:8px 24px;font-weight:800;letter-spacing:2.5px;box-shadow:0 0 20px rgba(56,239,125,.4)">Model Architecture</span>
+    <h2 class="section-title" style="font-size:clamp(2.2rem,4.5vw,3.2rem)!important;color:#38EF7D!important;-webkit-text-fill-color:#38EF7D!important;font-weight:900!important;text-shadow:0 0 40px rgba(56,239,125,.6);margin-top:.6rem">Inside the <span style="color:#10b981!important;-webkit-text-fill-color:#10b981">CNN</span> Model</h2>
+    <span class="section-title-line" style="background:linear-gradient(90deg,#38EF7D,#10b981);width:72px;height:4px"></span>
+    <p class="sec-desc" style="color:#ffffff!important;font-size:.98rem!important;font-weight:500!important;letter-spacing:.3px">The model uses Transfer Learning — combining a powerful pre-trained backbone with a custom disease classification head.</p>
+  </div>
+
+  <!-- CNN Flow Diagram -->
+  <div class="cnn-diagram reveal" style="margin-bottom:2rem">
+    <div class="cnn-flow">
+      <div class="cnn-block">
+        <div class="cnn-visual" style="background:linear-gradient(135deg,#1e3a5f,#0d2240);border:1.5px solid #38bdf8">
+          <i class="fas fa-image" style="font-size:1.6rem;color:#38bdf8;display:block;margin-bottom:.3rem"></i>
+        </div>
+        <div class="cnn-lbl" style="color:#38bdf8">Input</div>
+        <div class="cnn-sub" style="color:rgba(255,255,255,.5)">224×224×3</div>
+      </div>
+      <div class="cnn-arrow">→</div>
+      <div class="cnn-block">
+        <div class="cnn-visual" style="background:linear-gradient(135deg,#1a5c44,#0d3d2c);border:1.5px solid var(--accent)">
+          <i class="fas fa-layer-group" style="font-size:1.4rem;color:var(--accent);display:block;margin-bottom:.2rem"></i>
+          <div style="font-size:.58rem;color:rgba(255,255,255,.6)">153 layers</div>
+        </div>
+        <div class="cnn-lbl" style="color:var(--accent)">MobileNetV2</div>
+        <div class="cnn-sub" style="color:rgba(255,255,255,.5)">Frozen Base</div>
+      </div>
+      <div class="cnn-arrow">→</div>
+      <div class="cnn-block">
+        <div class="cnn-visual" style="background:linear-gradient(135deg,#5c2c1a,#3d1a0d);border:1.5px solid #fb923c">
+          <i class="fas fa-compress-arrows-alt" style="font-size:1.4rem;color:#fb923c;display:block;margin-bottom:.2rem"></i>
+        </div>
+        <div class="cnn-lbl" style="color:#fb923c">GAP Layer</div>
+        <div class="cnn-sub" style="color:rgba(255,255,255,.5)">1280-dim vector</div>
+      </div>
+      <div class="cnn-arrow">→</div>
+      <div class="cnn-block">
+        <div class="cnn-visual" style="background:linear-gradient(135deg,#3b1a5c,#20103a);border:1.5px solid #a78bfa">
+          <i class="fas fa-th" style="font-size:1.4rem;color:#a78bfa;display:block;margin-bottom:.2rem"></i>
+          <div style="font-size:.58rem;color:rgba(255,255,255,.6)">128 neurons</div>
+        </div>
+        <div class="cnn-lbl" style="color:#a78bfa">Dense Layer</div>
+        <div class="cnn-sub" style="color:rgba(255,255,255,.5)">ReLU + Dropout</div>
+      </div>
+      <div class="cnn-arrow">→</div>
+      <div class="cnn-block">
+        <div class="cnn-visual" style="background:linear-gradient(135deg,#1a5c1a,#0d3a0d);border:1.5px solid #4ade80">
+          <i class="fas fa-percentage" style="font-size:1.4rem;color:#4ade80;display:block;margin-bottom:.2rem"></i>
+          <div style="font-size:.58rem;color:rgba(255,255,255,.6)">38 classes</div>
+        </div>
+        <div class="cnn-lbl" style="color:#4ade80">Softmax</div>
+        <div class="cnn-sub" style="color:rgba(255,255,255,.5)">Output Probabilities</div>
+      </div>
+      <div class="cnn-arrow">→</div>
+      <div class="cnn-block">
+        <div class="cnn-visual" style="background:linear-gradient(135deg,#5c1a2e,#3a0d1a);border:1.5px solid #f472b6">
+          <i class="fas fa-award" style="font-size:1.4rem;color:#f472b6;display:block;margin-bottom:.2rem"></i>
+        </div>
+        <div class="cnn-lbl" style="color:#f472b6">Result</div>
+        <div class="cnn-sub" style="color:rgba(255,255,255,.5)">Disease + Conf%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transfer Learning Cards -->
+  <div class="tl-explainer">
+    <div class="tl-card reveal from-left">
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem">
+        <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#dcfce7,#a7f3d0);display:flex;align-items:center;justify-content:center"><i class="fas fa-snowflake" style="color:#065f46"></i></div>
+        <h4 style="margin:0!important">What Is Transfer Learning?</h4>
+      </div>
+      <p>Instead of training a model from scratch (which requires millions of images and weeks of GPU time), Transfer Learning reuses a model already trained on 1.2 million images (ImageNet). We "transfer" its knowledge of shapes, textures, and visual patterns — then fine-tune only the final layers for crop diseases.</p>
+      <p style="margin-top:.6rem!important">This allows CropAI to achieve 95%+ accuracy with far less data and training time — making it feasible on limited hardware like Google Colab.</p>
+    </div>
+    <div class="tl-card reveal from-right">
+      <div style="display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem">
+        <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#ede9fe,#ddd6fe);display:flex;align-items:center;justify-content:center"><i class="fas fa-layer-group" style="color:#4c1d95"></i></div>
+        <h4 style="margin:0!important">Layer Breakdown</h4>
+      </div>
+      <div class="tl-layers">
+        <div class="tl-layer layer-frozen"><div class="tl-layer-dot"></div>Conv Layers 1–100 — Frozen (ImageNet weights)</div>
+        <div class="tl-layer layer-frozen"><div class="tl-layer-dot"></div>Conv Layers 101–153 — Frozen (Feature Extraction)</div>
+        <div class="tl-layer layer-trainable"><div class="tl-layer-dot"></div>GlobalAveragePooling2D — Trainable</div>
+        <div class="tl-layer layer-custom"><div class="tl-layer-dot"></div>Dense(128, ReLU) — Custom Disease Layer</div>
+        <div class="tl-layer layer-custom"><div class="tl-layer-dot"></div>Dropout(0.3) — Prevent Overfitting</div>
+        <div class="tl-layer layer-custom"><div class="tl-layer-dot"></div>Dense(38, Softmax) — Disease Output</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 5 — ACCURACY & PERFORMANCE ═══ -->
+<section class="sec-bg-img">
+  <div class="bg-layer" style="background-image:url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&q=80&w=1600');background-attachment:fixed"></div>
+  <div class="bg-overlay"></div>
+  <div class="sec-content">
+    <div class="sec-hd reveal">
+      <span class="sec-tag" style="background:#fef3c7;color:#92400e;border:1px solid #fde68a">Model Performance</span>
+      <h2 class="section-title">Accuracy &amp; <span class="accent">Validation</span> Results</h2>
+      <span class="section-title-line" style="background:linear-gradient(90deg,#f59e0b,var(--accent))"></span>
+      <p class="sec-desc">The model was rigorously evaluated across multiple metrics to ensure real-world reliability before deployment.</p>
+    </div>
+    <div class="acc-grid">
+      <div class="acc-card reveal d1">
+        <div class="acc-ring">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#e5e7eb" stroke-width="7"/>
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#10b981" stroke-width="7"
+              stroke-dasharray="201.06" stroke-dashoffset="10.05"
+              stroke-linecap="round" class="acc-circle"/>
+          </svg>
+          <div class="acc-ring-text">95%</div>
+        </div>
+        <h4>Validation Accuracy</h4>
+        <p>The model correctly classifies 95 out of every 100 leaf images across all 38 disease classes during validation testing.</p>
+      </div>
+      <div class="acc-card reveal d2">
+        <div class="acc-ring">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#e5e7eb" stroke-width="7"/>
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#0ea5e9" stroke-width="7"
+              stroke-dasharray="201.06" stroke-dashoffset="18.1"
+              stroke-linecap="round" class="acc-circle"/>
+          </svg>
+          <div class="acc-ring-text">91%</div>
+        </div>
+        <h4>Precision Score</h4>
+        <p>High precision means when CropAI says a crop is diseased, it is correct 91% of the time — minimizing false disease alerts.</p>
+      </div>
+      <div class="acc-card reveal d3">
+        <div class="acc-ring">
+          <svg width="80" height="80" viewBox="0 0 80 80">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#e5e7eb" stroke-width="7"/>
+            <circle cx="40" cy="40" r="32" fill="none" stroke="#8b5cf6" stroke-width="7"
+              stroke-dasharray="201.06" stroke-dashoffset="14.07"
+              stroke-linecap="round" class="acc-circle"/>
+          </svg>
+          <div class="acc-ring-text">93%</div>
+        </div>
+        <h4>Recall Score</h4>
+        <p>Strong recall means diseased crops are rarely missed — the model detects 93% of all actual disease cases in the test set.</p>
+      </div>
+    </div>
+
+    <!-- Training details -->
+    <div style="max-width:960px;margin:1.5rem auto 0;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem" class="reveal">
+      <div style="background:#fff;border-radius:var(--r-md);padding:1rem 1.1rem;border:1.5px solid #d1fae5;text-align:center;box-shadow:0 4px 14px rgba(16,185,129,.08)">
+        <div style="font-size:1.4rem;font-weight:900;color:var(--green-dark)">20</div>
+        <div style="font-size:.72rem;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1px">Training Epochs</div>
+        <div style="font-size:.73rem;color:var(--muted);margin-top:2px">Fine-tuning on PlantVillage dataset</div>
+      </div>
+      <div style="background:#fff;border-radius:var(--r-md);padding:1rem 1.1rem;border:1.5px solid #bae6fd;text-align:center;box-shadow:0 4px 14px rgba(14,165,233,.08)">
+        <div style="font-size:1.4rem;font-weight:900;color:#0369a1">Adam</div>
+        <div style="font-size:.72rem;font-weight:700;color:#0369a1;text-transform:uppercase;letter-spacing:1px">Optimizer</div>
+        <div style="font-size:.73rem;color:var(--muted);margin-top:2px">lr=0.0001, categorical crossentropy</div>
+      </div>
+      <div style="background:#fff;border-radius:var(--r-md);padding:1rem 1.1rem;border:1.5px solid #fde68a;text-align:center;box-shadow:0 4px 14px rgba(245,158,11,.08)">
+        <div style="font-size:1.4rem;font-weight:900;color:#92400e">80/20</div>
+        <div style="font-size:.72rem;font-weight:700;color:#b45309;text-transform:uppercase;letter-spacing:1px">Train/Val Split</div>
+        <div style="font-size:.73rem;color:var(--muted);margin-top:2px">Stratified split per disease class</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 6 — ROLE BASED ACCESS ═══ -->
+<section class="sec-dark" style="background:#1a1a1a">
+  <div class="sec-hd reveal">
+    <span class="sec-tag" style="background:#1a1a1a;color:#38EF7D;border:1.5px solid #38EF7D;font-size:.85rem;padding:8px 24px;font-weight:800;letter-spacing:2.5px;box-shadow:0 0 20px rgba(56,239,125,.4)">User Roles</span>
+    <h2 class="section-title" style="font-size:clamp(2.2rem,4.5vw,3.2rem)!important;color:#38EF7D!important;-webkit-text-fill-color:#38EF7D!important;font-weight:900!important;text-shadow:0 0 40px rgba(56,239,125,.6);margin-top:.6rem">Who Uses <span style="color:#10b981!important;-webkit-text-fill-color:#10b981">CropAI</span> and How</h2>
+    <span class="section-title-line" style="background:linear-gradient(90deg,#38EF7D,#10b981);width:72px;height:4px"></span>
+    <p class="sec-desc" style="color:#ffffff!important;font-size:.98rem!important;font-weight:500!important;letter-spacing:.3px">Two distinct user roles with different permissions — designed for real agricultural workflows.</p>
+  </div>
+  <div class="scope-grid">
+    <div class="scope-card reveal d1" style="background:linear-gradient(145deg,#0d3d2c,#1a5c44)">
+      <div class="scope-ico-wrap"><i class="fas fa-user" style="color:#38EF7D"></i></div>
+      <h4>Farmer / User Role</h4>
+      <p>Register and log in securely. Upload leaf images for instant disease prediction. View confidence scores and color-coded health status. Access full personal prediction history anytime.</p>
+    </div>
+    <div class="scope-card reveal d2" style="background:linear-gradient(145deg,#1a3a5c,#0d2240)">
+      <div class="scope-ico-wrap"><i class="fas fa-user-shield" style="color:#38bdf8"></i></div>
+      <h4>Admin Role</h4>
+      <p>Full system oversight via Django Admin. View all registered users and their prediction histories. Monitor system usage, manage accounts, and ensure data integrity across the platform.</p>
+    </div>
+    <div class="scope-card reveal d3" style="background:linear-gradient(145deg,#3b1a5c,#20103a)">
+      <div class="scope-ico-wrap"><i class="fas fa-lock" style="color:#a78bfa"></i></div>
+      <h4>Security & Authentication</h4>
+      <p>Django's built-in auth system — hashed passwords, session tokens, CSRF protection. Role-based decorators prevent unauthorized access. All prediction data is private per user account.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ SECTION 7 — FAQ ═══ -->
+<section class="sec-w">
+  <div class="sec-hd reveal">
+    <span class="sec-tag">Common Questions</span>
+    <h2 class="section-title">Frequently Asked <span class="accent">Questions</span></h2>
+    <span class="section-title-line"></span>
+    <p class="sec-desc">Everything you need to know about how CropAI works, its limitations, and how to use it effectively.</p>
+  </div>
+  <div class="faq-wrap">
+    <div class="faq-item reveal d1">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>What types of images does CropAI accept?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">CropAI accepts JPG, PNG, and WEBP images up to 10MB in size. For best results, upload a clear, close-up photo of a single leaf in good lighting. The leaf should fill most of the frame. Blurry, dark, or heavily cropped images may reduce prediction accuracy.</div></div>
+    </div>
+    <div class="faq-item reveal d2">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>Which crops and diseases can CropAI detect?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">CropAI is trained on the PlantVillage dataset and can detect 38+ diseases across Tomato, Potato, Maize (Corn), Apple, Grape, Peach, Cherry, Pepper, Strawberry, and Squash crops. It can also classify healthy leaves for all supported crops. Full disease list is available in the Disease Library page.</div></div>
+    </div>
+    <div class="faq-item reveal d3">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>How accurate is the prediction? Can I trust it?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">The model achieves 95%+ validation accuracy on the PlantVillage dataset. The confidence score shown alongside each prediction tells you how certain the model is. For predictions with confidence above 90%, the result is highly reliable. For lower confidence results (&lt;70%), we recommend consulting an agricultural expert or uploading a clearer image.</div></div>
+    </div>
+    <div class="faq-item reveal d4">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>Does CropAI store my images? Is my data private?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">Yes, uploaded images are stored securely on the server with unique UUID filenames to prevent unauthorized access. Your prediction history is only visible to you (the logged-in farmer) and the system admin. Images are never shared with third parties. Django's authentication system ensures all data is private per account.</div></div>
+    </div>
+    <div class="faq-item reveal d5">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>How long does the prediction take?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">The complete pipeline — from image upload to result display — typically takes under 1 minute on the server. The model is loaded at application startup and runs inference when an image is submitted. Total time depends on server load and image size.</div></div>
+    </div>
+    <div class="faq-item reveal d6">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>Why is my prediction showing low confidence?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a"><div class="faq-a-inner">Low confidence can occur due to: (1) Poor image quality — blurry or dark photos. (2) Multiple leaves in one image — upload a single leaf. (3) Crop type not in training data. (4) Very early-stage disease that isn't visually distinctive yet. (5) Unusual angles or extreme zoom. For best results: good lighting, single leaf, close-up, clear focus.</div></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══ CTA ═══ -->
+<div class="cta-wrap">
+  <div class="cta-inner reveal">
+    <h2>Now You Know <span>How It Works</span></h2>
+    <p>Put the science into practice. Upload a crop leaf image and experience the full prediction pipeline yourself — results within minutes.</p>
+    <div class="cta-btns">
+      <a href="{% url 'home' %}#diagnostic-lab" class="btn-cta-w"><i class="fas fa-upload"></i> Try the Prediction</a>
+      <a href="{% url 'about' %}" class="btn-cta-o"><i class="fas fa-book-open"></i> Read About the Project</a>
+    </div>
+  </div>
+</div>
+
+
+<script>
+/* ── Scroll Reveal ── */
+const revealEls = document.querySelectorAll('.reveal');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold: 0.08, rootMargin:'0px 0px -30px 0px' });
+revealEls.forEach(el => obs.observe(el));
+
+/* ── Ripple on click for all cards ── */
+const rippleTargets = document.querySelectorAll('.pipe-card,.pp-card,.acc-card,.tl-card,.scope-card,.faq-item,.mstat');
+const rippleColors = ['rgba(14,165,233,.25)','rgba(16,185,129,.25)','rgba(245,158,11,.25)','rgba(139,92,246,.25)','rgba(244,63,94,.25)','rgba(20,184,166,.25)'];
+rippleTargets.forEach(card => {
+  card.addEventListener('click', function(e){
+    const r = document.createElement('span');
+    r.classList.add('ripple-circle');
+    const rect = card.getBoundingClientRect();
+    r.style.left = (e.clientX - rect.left) + 'px';
+    r.style.top  = (e.clientY - rect.top)  + 'px';
+    r.style.background = rippleColors[Math.floor(Math.random()*rippleColors.length)];
+    card.appendChild(r);
+    setTimeout(()=>r.remove(), 700);
+  });
+});
+
+/* ── FAQ Toggle ── */
+function toggleFaq(el){
+  const item = el.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if(!isOpen) item.classList.add('open');
+}
+
+/* ── Demo Simulation ── */
+const diseases = [
+  {name:'Tomato — Late Blight', conf:97.3, crop:'Tomato', color:'#dc2626'},
+  {name:'Wheat — Yellow Rust', conf:93.8, crop:'Wheat', color:'#d97706'},
+  {name:'Potato — Early Blight', conf:91.2, crop:'Potato', color:'#7c3aed'},
+  {name:'Maize — Common Rust', conf:88.6, crop:'Maize', color:'#b45309'},
+  {name:'Apple — Healthy Leaf', conf:99.1, crop:'Apple', color:'#059669'},
+];
+
+let demoRunning = false;
+
+function animateBar(id, valId, target, delay){
+  return new Promise(resolve => {
+    setTimeout(()=>{
+      let current = 0;
+      const interval = setInterval(()=>{
+        current = Math.min(current + Math.random()*8 + 3, target);
+        document.getElementById(id).style.width = current + '%';
+        document.getElementById(valId).textContent = Math.round(current) + '%';
+        if(current >= target){ clearInterval(interval); resolve(); }
+      }, 40);
+    }, delay);
+  });
+}
+
+async function runDemo(){
+  if(demoRunning) return;
+  demoRunning = true;
+  const btn = document.getElementById('demoBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> &nbsp;Processing...';
+
+  const zone = document.getElementById('uploadZone');
+  zone.classList.add('scanning');
+  document.getElementById('uzIcon').innerHTML = '<i class="fas fa-spinner fa-spin" style="color:var(--green)"></i>';
+  document.getElementById('uzTitle').textContent = 'Uploading image...';
+  document.getElementById('uzDesc').textContent = 'Validating format and size';
+
+  // Reset bars
+  ['p1','p2','p3','p4'].forEach(id => { document.getElementById(id).style.width='0'; });
+  ['p1v','p2v','p3v','p4v'].forEach(id => { document.getElementById(id).textContent='0%'; });
+  ['chip1','chip2','chip3','chip4','chip5'].forEach(id => document.getElementById(id).classList.remove('done'));
+  document.getElementById('resultContent').style.opacity = '.3';
+  document.getElementById('confCircle').style.strokeDashoffset = '138.2';
+  document.getElementById('confText').textContent = '0%';
+  document.getElementById('newHistRow').style.display = 'none';
+
+  const pick = diseases[Math.floor(Math.random()*diseases.length)];
+
+  await animateBar('p1','p1v',100,300);
+  document.getElementById('chip1').classList.add('done');
+  document.getElementById('uzTitle').textContent = 'Preprocessing image...';
+  document.getElementById('uzDesc').textContent = 'Resize 224×224 · Normalize · BGR→RGB';
+
+  await animateBar('p2','p2v',100,200);
+  document.getElementById('chip2').classList.add('done');
+  document.getElementById('chip3').classList.add('done');
+  document.getElementById('uzTitle').textContent = 'CNN inference running...';
+  document.getElementById('uzDesc').textContent = 'MobileNetV2 analyzing leaf features';
+
+  await animateBar('p3','p3v',100,300);
+  document.getElementById('chip4').classList.add('done');
+  document.getElementById('uzTitle').textContent = 'Generating result...';
+  document.getElementById('uzDesc').textContent = 'Softmax classification complete';
+
+  await animateBar('p4','p4v',100,400);
+  document.getElementById('chip5').classList.add('done');
+
+  // Show result
+  document.getElementById('diseaseName').textContent = '🌿 ' + pick.name;
+  document.getElementById('resultStatus').textContent = 'Analysis complete — ' + (new Date()).toLocaleTimeString();
+  document.getElementById('cropType').textContent = 'Crop Type: ' + pick.crop;
+  document.getElementById('predTime').textContent = 'Time: ' + (Math.random()*1.5+0.8).toFixed(2) + 's';
+  document.getElementById('confDesc').textContent = pick.conf > 90 ? 'High confidence — reliable result' : 'Moderate confidence — consider re-upload';
+  document.getElementById('confLabel').textContent = pick.conf + '% Confident';
+  document.getElementById('resultContent').style.opacity = '1';
+
+  // Animate ring
+  const circumference = 138.2;
+  const offset = circumference - (pick.conf / 100) * circumference;
+  document.getElementById('confCircle').style.strokeDashoffset = offset;
+  document.getElementById('confCircle').style.stroke = pick.color;
+
+  let confAnim = 0;
+  const confInterval = setInterval(()=>{
+    confAnim = Math.min(confAnim + 2, pick.conf);
+    document.getElementById('confText').textContent = Math.round(confAnim) + '%';
+    if(confAnim >= pick.conf) clearInterval(confInterval);
+  }, 25);
+
+  // History
+  document.getElementById('newHistName').textContent = pick.name;
+  document.getElementById('newHistConf').textContent = pick.conf + '%';
+  document.getElementById('newHistRow').style.display = 'flex';
+
+  zone.classList.remove('scanning');
+  document.getElementById('uzIcon').innerHTML = '<i class="fas fa-check-circle" style="color:var(--green)"></i>';
+  document.getElementById('uzTitle').textContent = 'Prediction Complete!';
+  document.getElementById('uzDesc').textContent = 'Upload another image to test again';
+
+  setTimeout(()=>{
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-redo"></i> &nbsp;Run Again';
+    demoRunning = false;
+  }, 1000);
+}
+</script>
+{% endblock %}

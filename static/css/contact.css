@@ -1,0 +1,35 @@
+/* contact.css - Styles for the two‑column contact page */
+
+/* Container for the two columns */
+.contact-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+/* Responsive: stack on smaller screens */
+@media (max-width: 900px) {
+  .contact-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Ensure the chat widget fills its column */
+.contact-chat-col .chat-box {
+  height: 100%;
+  max-height: 70vh; /* match chat CSS */
+  overflow: hidden;
+}
+
+/* Optional: give form column a nice background */
+.contact-form-col .form-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* Adjust margins for inner sections */
+.contact-form-col .form-body {
+  padding: 1.5rem;
+}

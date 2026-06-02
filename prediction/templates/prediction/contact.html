@@ -1,0 +1,262 @@
+{% extends 'prediction/base.html' %}
+{% load static %}
+
+{% block title %}Contact — CropAI Disease Prediction System{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/contact.css' %}">
+<link rel="stylesheet" href="{% static 'css/chat-widget.css' %}">
+<style>
+:root {
+  --green:#10b981;--green-dark:#064e3b;--green-mid:#065f46;
+  --accent:#38EF7D;--bg:#f0fdf7;--border:#e5e7eb;--muted:#6b7280;
+  --font:'Poppins',sans-serif;
+  --r-sm:8px;--r-md:14px;--r-lg:22px;--r-xl:32px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:#1a1a1a;line-height:1.6;overflow-x:hidden}
+h1,h2,h3,h4,h5,p,a,div,button,span,label,input,textarea,select{font-family:var(--font)!important}
+a{text-decoration:none;color:inherit}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes kenBurns{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shimmer{0%{transform:translateX(-100%) skewX(-15deg)}100%{transform:translateX(200%) skewX(-15deg)}}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .55s ease,transform .55s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal.d1{transition-delay:.05s}.reveal.d2{transition-delay:.12s}
+.reveal.d3{transition-delay:.19s}.reveal.d4{transition-delay:.26s}
+
+.page-hero{position:relative;min-height:46vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:110px 6% 60px;overflow:hidden}
+.page-hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;animation:kenBurns 18s ease-in-out infinite}
+.page-hero-overlay{position:absolute;inset:0;background:linear-gradient(155deg,rgba(2,10,6,.92) 0%,rgba(3,32,22,.86) 50%,rgba(6,55,40,.83) 100%)}
+.page-hero-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(56,239,125,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(56,239,125,.05) 1px,transparent 1px);background-size:52px 52px}
+.h-orb{position:absolute;border-radius:50%;filter:blur(72px);pointer-events:none}
+.h-orb1{width:320px;height:320px;background:rgba(16,185,129,.13);top:-60px;left:-60px}
+.h-orb2{width:200px;height:200px;background:rgba(56,239,125,.08);bottom:40px;right:-30px}
+.hero-inner{position:relative;z-index:2;max-width:680px;margin:0 auto}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(56,239,125,.12);border:1px solid rgba(56,239,125,.32);color:var(--accent);font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:50px;margin-bottom:1rem;animation:fadeUp .7s ease both}
+.hero-pill::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:blink 1.5s infinite;flex-shrink:0}
+.page-hero h1{font-size:clamp(2rem,4.5vw,3.1rem);font-weight:900;color:#fff;line-height:1.12;letter-spacing:-1px;margin-bottom:.8rem;animation:fadeUp 1s ease .18s both}
+.page-hero h1 em{font-style:normal;color:var(--accent)}
+.page-hero p{font-size:.9rem;color:rgba(255,255,255,.72);line-height:1.7;max-width:500px;margin:0 auto;animation:fadeUp 1s ease .38s both}
+
+.form-sec{padding:3.5rem 6%;background:var(--bg)}
+.form-card{max-width:780px;margin:0 auto;background:#fff;border-radius:var(--r-xl);border:1.5px solid var(--border);box-shadow:0 12px 48px rgba(0,0,0,.09);overflow:hidden;}
+.form-card-header{background:linear-gradient(135deg,var(--green-dark),var(--green-mid));padding:1.1rem 1.6rem;display:flex;align-items:center;gap:10px;}
+.fch-dots{display:flex;gap:6px}
+.fch-dot{width:10px;height:10px;border-radius:50%}
+.fch-dot:nth-child(1){background:#ff5f57}
+.fch-dot:nth-child(2){background:#febc2e}
+.fch-dot:nth-child(3){background:#28c840}
+.fch-title{color:rgba(255,255,255,.82);font-size:.74rem;font-weight:600;margin-left:6px}
+.form-body{padding:2rem 2.2rem}
+.form-label-section{display:flex;align-items:center;gap:10px;margin-bottom:1.6rem;}
+.form-label-section .fls-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--green-dark),var(--green-mid));display:flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem;flex-shrink:0;}
+.form-label-section h2{font-size:1.25rem!important;font-weight:800!important;color:var(--green-dark)!important;letter-spacing:-.3px;}
+.form-label-section p{font-size:.76rem!important;color:#4b5563!important;margin-top:1px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.field{display:flex;flex-direction:column;gap:5px}
+.field.full{grid-column:span 2}
+.field label{font-size:.65rem;font-weight:700;color:#374151;letter-spacing:.6px;text-transform:uppercase;}
+.vg-input{width:100%;padding:.65rem .9rem;border-radius:var(--r-sm);border:1.5px solid var(--border);font-size:.82rem;color:#111827;background:#f9fafb;transition:border-color .25s,box-shadow .25s,background .25s;outline:none;}
+.vg-input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(16,185,129,.12);background:#fff}
+.vg-input::placeholder{color:#9ca3af;font-size:.78rem}
+textarea.vg-input{resize:vertical;min-height:110px}
+.submit-btn{width:100%;padding:.78rem;margin-top:.5rem;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:800;font-size:.82rem;border:none;border-radius:var(--r-md);cursor:pointer;letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;transition:transform .3s,box-shadow .3s;}
+.submit-btn::after{content:'';position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);transform:translateX(-100%) skewX(-15deg);pointer-events:none}
+.submit-btn:hover::after{animation:shimmer .65s ease forwards}
+.submit-btn:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(6,78,59,.28)}
+.form-privacy{text-align:center;font-size:.68rem;color:var(--muted);margin-top:.75rem;display:flex;align-items:center;justify-content:center;gap:5px}
+.form-privacy i{color:var(--green)}
+
+.faq-sec{padding:1rem 6% 3.5rem;background:var(--bg)}
+.faq-hd{text-align:center;margin-bottom:1.6rem}
+.faq-hd .sec-tag{display:inline-block;background:#dcfce7;color:var(--green-mid);font-size:.62rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 14px;border-radius:50px;margin-bottom:.5rem}
+.faq-hd h2{font-size:clamp(1.3rem,2.5vw,1.8rem)!important;font-weight:900!important;color:var(--green-dark)!important;letter-spacing:-.3px}
+.faq-hd h2 span{color:var(--green)!important}
+.title-line{display:block;width:40px;height:3px;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:3px;margin:.4rem auto 0}
+.faq-wrap{max-width:700px;margin:0 auto}
+.faq-item{background:#fff;border-radius:var(--r-md);border:1.5px solid var(--border);margin-bottom:.65rem;overflow:hidden;transition:transform .28s ease,box-shadow .28s ease,border-color .28s;}
+.faq-item:hover{transform:translateX(4px)}
+.faq-item:nth-child(1){border-left:4px solid #0ea5e9}
+.faq-item:nth-child(1).open{border-color:#0ea5e9;box-shadow:0 5px 20px rgba(14,165,233,.13)!important}
+.faq-item:nth-child(2){border-left:4px solid #10b981}
+.faq-item:nth-child(2).open{border-color:#10b981;box-shadow:0 5px 20px rgba(16,185,129,.13)!important}
+.faq-item:nth-child(3){border-left:4px solid #f59e0b}
+.faq-item:nth-child(3).open{border-color:#f59e0b;box-shadow:0 5px 20px rgba(245,158,11,.13)!important}
+.faq-item:nth-child(4){border-left:4px solid #8b5cf6}
+.faq-item:nth-child(4).open{border-color:#8b5cf6;box-shadow:0 5px 20px rgba(139,92,246,.13)!important}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1.2rem;cursor:pointer;gap:1rem}
+.faq-q h5{font-size:.84rem!important;font-weight:700!important;color:#0f172a!important;margin:0;line-height:1.4}
+.faq-icon{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .3s,background .3s;font-size:.72rem}
+.faq-item:nth-child(1) .faq-icon{background:#e0f2fe;color:#0369a1}
+.faq-item:nth-child(1).open .faq-icon{background:#0ea5e9;color:#fff;transform:rotate(45deg)}
+.faq-item:nth-child(2) .faq-icon{background:#dcfce7;color:#065f46}
+.faq-item:nth-child(2).open .faq-icon{background:#10b981;color:#fff;transform:rotate(45deg)}
+.faq-item:nth-child(3) .faq-icon{background:#fef3c7;color:#92400e}
+.faq-item:nth-child(3).open .faq-icon{background:#f59e0b;color:#fff;transform:rotate(45deg)}
+.faq-item:nth-child(4) .faq-icon{background:#ede9fe;color:#4c1d95}
+.faq-item:nth-child(4).open .faq-icon{background:#8b5cf6;color:#fff;transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease}
+.faq-a-inner{padding:0 1.2rem 1rem;font-size:.81rem;color:#374151;line-height:1.72}
+.faq-item.open .faq-a{max-height:260px}
+
+@media(max-width:640px){
+  .field-row{grid-template-columns:1fr}
+  .field.full{grid-column:span 1}
+  .form-body{padding:1.5rem 1.2rem}
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1516251193007-45ef944ab0c6?auto=format&fit=crop&q=85&w=1800')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-grid"></div>
+  <div class="h-orb h-orb1"></div>
+  <div class="h-orb h-orb2"></div>
+  <div class="hero-inner">
+    <div class="hero-pill">Get in Touch &mdash; CropAI Support</div>
+    <h1>Contact <em>Us</em></h1>
+    <p>Academic support, research collaboration, and farmer field assistance — we respond within 24 hours.</p>
+  </div>
+</section>
+
+<section class="form-sec">
+  <div class="form-card reveal">
+    <div class="form-card-header">
+      <div class="fch-dots">
+        <div class="fch-dot"></div>
+        <div class="fch-dot"></div>
+        <div class="fch-dot"></div>
+      </div>
+      <div class="fch-title">CropAI &mdash; Contact Form &nbsp;|&nbsp; Research &amp; Farmer Support</div>
+    </div>
+    <div class="form-body">
+      <div class="form-label-section">
+        <div class="fls-icon"><i class="fas fa-paper-plane"></i></div>
+        <div>
+          <h2>Send Us a Message</h2>
+          <p>Fill in the form below — we'll route it to the right team and respond within 24 hours.</p>
+        </div>
+      </div>
+      <form action="{% url 'contact' %}" method="POST">
+        {% csrf_token %}
+        <div class="field-row">
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" class="vg-input" placeholder="e.g. Esha Majeed" required>
+          </div>
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" class="vg-input" placeholder="e.g. ishamajeed00@gmail.com" required>
+          </div>
+          <div class="field full">
+            <label for="phone">Phone Number (Optional)</label>
+            <input type="tel" id="phone" name="phone" class="vg-input" placeholder="e.g. +92 300 0000000">
+          </div>
+          <div class="field full">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" class="vg-input" placeholder="Write your message here..." required></textarea>
+          </div>
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <i class="fas fa-paper-plane"></i> Send Message &nbsp;&rarr;
+        </button>
+        <p class="form-privacy"><i class="fas fa-lock"></i> Your information is kept private and never shared with third parties.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="faq-sec">
+  <div class="faq-hd reveal">
+    <span class="sec-tag">Common Questions</span>
+    <h2>Contact <span>FAQs</span></h2>
+    <span class="title-line"></span>
+  </div>
+  <div class="faq-wrap">
+    <div class="faq-item reveal d1">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>How quickly will I receive a response after submitting?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">
+        <div class="faq-a-inner">Farmer and general support queries are answered within 24 hours on weekdays. Research collaboration and API access requests may take up to 48 hours as they require technical review. You'll receive a confirmation email immediately after submission.</div>
+      </div>
+    </div>
+    <div class="faq-item reveal d2">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>Can I request access to the CropAI dataset or model weights?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">
+        <div class="faq-a-inner">Yes. Select "Research Collaboration" in the inquiry type and briefly describe your research purpose. Dataset and model weight requests are evaluated for verified academic institutions and research scholars. Include your institutional email for fastest processing.</div>
+      </div>
+    </div>
+    <div class="faq-item reveal d3">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>I have a disease outbreak — is this the right place to contact?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">
+        <div class="faq-a-inner">First, upload a photo of your affected leaf to the AI Diagnostic Lab on the home page for an instant result. If the confidence is low or you need expert confirmation, use this form and select "Farmer / Field Support." For large-scale outbreaks, also contact your nearest Agricultural Extension Officer.</div>
+      </div>
+    </div>
+    <div class="faq-item reveal d4">
+      <div class="faq-q" onclick="toggleFaq(this)">
+        <h5>Is the consultation service free for farmers?</h5>
+        <div class="faq-icon"><i class="fas fa-plus"></i></div>
+      </div>
+      <div class="faq-a">
+        <div class="faq-a-inner">Yes. All AI predictions, disease library access, and farmer support consultations are completely free. CropAI is a university research project developed to support Pakistan's agricultural community. Commercial API access for large-scale institutional integration may have specific terms — contact us for details.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ CHATBOT WIDGET ═══ -->
+<button id="chat-widget-toggle" title="Ask AI Assistant">
+  <i class="fas fa-comment-dots"></i>
+</button>
+
+<div id="chat-widget" class="hidden">
+  <div id="chat-header">
+    <span>AI Assistant</span>
+    <i class="fas fa-times" id="chat-close-btn" style="cursor:pointer;float:right;margin-top:2px;"></i>
+  </div>
+  <div id="chat-messages"></div>
+  <div id="chat-input-wrapper">
+    <input type="text" id="chat-input" placeholder="Type your question..." />
+    <button id="chat-send"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<script>
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); } });
+}, { threshold:.08, rootMargin:'0px 0px -30px 0px' });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+function toggleFaq(el){
+  const item = el.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if(!isOpen) item.classList.add('open');
+}
+
+document.querySelector('form').addEventListener('submit', function(){
+  const btn = document.getElementById('submitBtn');
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>&nbsp; Sending...';
+  btn.style.opacity = '.8';
+  btn.disabled = true;
+});
+</script>
+
+<script src="{% static 'js/chat-widget.js' %}"></script>
+
+{% endblock %}
